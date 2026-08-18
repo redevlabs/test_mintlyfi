@@ -1,0 +1,87 @@
+---
+title: "Geo-Based Routing: Route Visitors by Country"
+sidebarTitle: "Geo-Routing"
+description: "Send visitors from different countries to different destination URLs using a single short link — no extra links or redirects needed."
+---
+
+Geo-based routing lets a single LinkGuard short URL deliver different destination pages depending on where your visitor is located. A shopper in the United States lands on your US storefront, a visitor in Germany lands on your German-language page, and everyone else falls through to your default destination — all from the same short link, resolved in milliseconds at Cloudflare's global edge.
+
+## How Geo-Routing Works
+
+When a visitor clicks your short link, LinkGuard reads the country code supplied by Cloudflare's network and looks it up in your link's `destinations` object. If a matching country key exists, the visitor is forwarded to that URL. If no match is found, the `default` destination is used as the fallback.
+
+```typescript
+// Example destinations object with geo-routing enabled
+{
+  default: "https://example.com",          // fallback for all other countries
+  US: "https://example.com/us",            // United States
+  GB: "https://example.com/uk",            // United Kingdom
+  DE: "https://example.de",               // Germany
+}
+```
+
+Country codes follow the [ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) standard — two uppercase letters such as `US`, `GB`, `DE`, `FR`, `JP`, and so on.
+
+<Note>
+  Geo-routing requires at least one country-specific destination beyond `default`. The toggle on the link detail page activates the geo-routing editor; enabling it without adding a country rule has no effect on routing behaviour.
+</Note>
+
+## Enabling Geo-Routing on a Link
+
+Follow these steps to turn on geo-routing for an existing link.
+
+<Steps>
+  <Step title="Open the link detail page">
+    From your dashboard, click the link you want to configure. You'll land on the link detail page showing the link's name, short URL, and current destinations.
+  </Step>
+  <Step title="Toggle Geo Routing on">
+    Find the **Geo Routing** toggle in the Destinations section and switch it on. The geographic destinations editor will appear below.
+  </Step>
+  <Step title="Add a country destination">
+    In the **Add Destination** form, select a country from the drop-down list and enter the destination URL for that country. Click **Add** to save the entry.
+  </Step>
+  <Step title="Repeat for additional countries">
+    Add as many country-specific destinations as you need. Each one appears in the **Geographic Destinations** list where you can edit or delete it at any time.
+  </Step>
+  <Step title="Verify your default URL">
+    Confirm that the **Default URL** field points to the correct fallback page. Visitors from any country not listed will land there.
+  </Step>
+</Steps>
+
+## Disabling Geo-Routing
+
+You can disable geo-routing at any time from the same toggle. When you turn it off, LinkGuard will prompt you to confirm — disabling geo-routing removes all country-specific destinations and keeps only the `default` URL. This action cannot be undone from that dialog, so make sure you have saved any destination URLs you want to keep before confirming.
+
+<Warning>
+  Disabling geo-routing permanently removes all country-specific destinations from the link. Only the `default` URL is preserved.
+</Warning>
+
+## Common Use Cases
+
+<CardGroup cols={2}>
+  <Card title="Localized Landing Pages" icon="language">
+    Route each country to a translated or currency-adjusted version of your landing page for higher conversion rates.
+  </Card>
+  <Card title="Region-Specific Products" icon="tag">
+    Send visitors to a product listing page that only shows items available in their region, avoiding "out of stock" or "not available in your country" errors.
+  </Card>
+  <Card title="Geo-Restricted Content" icon="lock">
+    Redirect users in regions where certain content is unavailable to an appropriate alternative or information page.
+  </Card>
+  <Card title="Regulatory Compliance" icon="shield-check">
+    Direct visitors to a region-specific privacy policy, cookie-consent page, or compliance notice required by local law.
+  </Card>
+</CardGroup>
+
+## Destination Fallback Order
+
+LinkGuard resolves the destination using a simple two-step lookup:
+
+1. **Exact country match** — if the visitor's country code matches a key in your `destinations` object, they are forwarded to that URL.
+2. **Default fallback** — if no country key matches, the visitor is forwarded to `destinations.default`.
+
+There is no partial matching (for example, there is no region-level grouping like "all of Europe"). Each country must have its own explicit entry.
+
+<Tip>
+  Start with your highest-traffic countries first. You can always add more country destinations later — changes take effect immediately with no downtime.
+</Tip>

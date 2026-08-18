@@ -1,0 +1,188 @@
+---
+title: "Troubleshooting Common LinkGuard Issues"
+sidebarTitle: "Troubleshooting"
+description: "Step-by-step fixes for the most common LinkGuard problems — stale dashboards, flagged links, geo-routing errors, and more."
+---
+
+Most issues in LinkGuard fall into a small set of known patterns. Work through the relevant section below to diagnose and fix the problem quickly. If an issue persists after following these steps, contact LinkGuard support with your link ID and a description of the problem.
+
+---
+
+## Dashboard shows stale data or live indicator is red
+
+Your dashboard uses a persistent WebSocket connection to stream real-time click data and link health updates from Cloudflare's edge. When that connection drops, the live indicator in the top bar turns red and the displayed metrics stop updating.
+
+**Common causes:**
+- Brief internet connectivity interruption
+- Browser tab became inactive and the connection timed out
+- Local network switch or VPN reconnect
+
+**Fix:**
+
+<Steps>
+  <Step title="Refresh the page">
+    Press `Ctrl+R` (Windows/Linux) or `Cmd+R` (macOS) to reload the dashboard. LinkGuard will re-establish the WebSocket connection automatically on load.
+  </Step>
+  <Step title="Confirm the indicator turns green">
+    Watch the live indicator in the top bar. It should switch from red to green within a few seconds of the page loading. If it stays red, proceed to the next step.
+  </Step>
+  <Step title="Check your internet connection">
+    Open another site in a new tab to confirm your internet is working. If your connection is unstable, wait for it to stabilize and then refresh the dashboard again.
+  </Step>
+</Steps>
+
+<Note>
+  Stale data only affects the live view — historical analytics (last 24 hours, last 30 days) are stored at the edge and remain accurate regardless of the WebSocket connection state.
+</Note>
+
+---
+
+## Link is flagged as NOT_AVAILABLE_PRODUCT
+
+When LinkGuard's AI monitoring determines that a destination URL is unreachable or the product page is down, it sets the link's evaluation status to `NOT_AVAILABLE_PRODUCT`. The link appears in the **Problematic Destinations** section of your dashboard.
+
+<Warning>
+  While a link is flagged as `NOT_AVAILABLE_PRODUCT`, visitors who click it are still redirected to the broken destination. Update the URL as soon as possible to avoid a poor visitor experience.
+</Warning>
+
+**Fix:**
+
+<Steps>
+  <Step title="Open the link detail page">
+    Find the flagged link in the Links table and click its name to open the detail page.
+  </Step>
+  <Step title="Update the destination URL">
+    Replace the broken destination URL with a working one. If the issue is with a geo-specific destination, update that country's URL. If the default destination is down, update the `default` URL.
+  </Step>
+  <Step title="Save your changes">
+    Click Save. The AI monitoring system will evaluate the new URL on its next cycle and update the status accordingly. The link will be removed from the Problematic Destinations list once it receives an `AVAILABLE_PRODUCT` status.
+  </Step>
+</Steps>
+
+<Tip>
+  Before saving the new URL, paste it into your browser and confirm the page loads correctly. This avoids immediately re-flagging the link with another bad destination.
+</Tip>
+
+---
+
+## Geo-routing not working for a country
+
+If visitors from a specific country are landing on your `default` destination instead of the intended country-specific URL, geo-routing may not be configured correctly for that country.
+
+**Common causes:**
+- The country code is entered in lowercase (e.g. `us` instead of `US`)
+- The country code is not a valid ISO 3166-1 alpha-2 code
+- The destination URL for that country is invalid or was not saved
+- Geo-routing is toggled off for the link
+
+**Fix:**
+
+<Steps>
+  <Step title="Check that geo-routing is enabled">
+    Open the link detail page and confirm the geo-routing toggle is switched on. If it is off, all visitors go to `default` regardless of country codes.
+  </Step>
+  <Step title="Verify the country code">
+    Review the country code entry for the affected country. It must be exactly two uppercase letters matching a valid ISO 3166-1 alpha-2 code. For example, use `GB` for the United Kingdom, not `UK`.
+  </Step>
+  <Step title="Verify the destination URL">
+    Confirm the URL associated with the country code is a valid, fully-qualified URL starting with `https://`. An invalid URL will fail validation and the entry will not be saved.
+  </Step>
+  <Step title="Save and test">
+    Save the corrected configuration and test by simulating a visit from the target country using a VPN or a browser geolocation tool.
+  </Step>
+</Steps>
+
+<Warning>
+  `UK` is not a valid ISO 3166-1 alpha-2 code — the correct code for the United Kingdom is `GB`. This is one of the most common geo-routing mistakes.
+</Warning>
+
+---
+
+## Cannot create a link
+
+If the link creation form is not submitting or shows validation errors, one or more required fields are invalid.
+
+**Required fields and their rules:**
+
+| Field | Rule |
+|-------|------|
+| Link name | 1–100 characters, must not be blank |
+| Default destination URL | Valid URL, must include `https://` |
+
+**Fix:**
+
+<Steps>
+  <Step title="Check the link name">
+    Ensure the name field is not empty and does not exceed 100 characters. The editor shows a character count to help you stay within the limit.
+  </Step>
+  <Step title="Check the default destination URL">
+    Confirm the URL is fully-qualified and starts with `https://`. Copy the URL directly from your browser address bar to avoid typos.
+  </Step>
+  <Step title="Review inline error messages">
+    The link editor displays inline validation errors beneath each field. Read the error message carefully — it will indicate exactly which field is invalid and why.
+  </Step>
+  <Step title="Retry submission">
+    Once all errors are resolved, submit the form again. If it still fails, try refreshing the page and recreating the link.
+  </Step>
+</Steps>
+
+<Note>
+  If you are signed out, the link creation form may appear to submit but will not save. Check that you are logged in by confirming your account avatar is visible in the top navigation bar.
+</Note>
+
+---
+
+## Short link URL is not resolving
+
+If your short link returns an error or does not redirect, the link ID in the URL may be incorrect or the link may not be configured yet.
+
+**Fix:**
+
+<Steps>
+  <Step title="Copy the link ID from the dashboard">
+    Go to the Links table in your dashboard, find the link, and click the copy icon next to the short link URL. Do not manually type the link ID — even a single incorrect character will cause the link to fail.
+  </Step>
+  <Step title="Verify the link has a default destination">
+    Open the link detail page and confirm a valid default destination URL is saved. A link without a configured destination will not redirect visitors correctly.
+  </Step>
+  <Step title="Test the copied URL">
+    Paste the copied short link URL into a new browser tab and press Enter. If it now resolves correctly, the issue was a typo in the original URL you were using.
+  </Step>
+</Steps>
+
+<Warning>
+  Short link URLs are case-sensitive. Make sure you are using the exact URL from the dashboard, including the correct casing of the link ID.
+</Warning>
+
+---
+
+## Evaluation shows UNKNOWN_STATUS repeatedly
+
+If a link's AI evaluation consistently returns `UNKNOWN_STATUS`, the AI cannot reach a definitive conclusion about the destination page's availability.
+
+**Common causes:**
+- The destination URL requires a login or authentication to view
+- The page is protected by a CAPTCHA or bot-detection system that blocks automated requests
+- The URL resolves to a soft 404, a redirect loop, or a blank page
+- The destination is intermittently unreachable due to hosting issues
+
+**Fix:**
+
+<Steps>
+  <Step title="Open the destination URL in an incognito window">
+    Test the URL in a private/incognito browser tab where you are not logged in. If the page requires authentication before displaying content, that is why the AI cannot evaluate it.
+  </Step>
+  <Step title="Check for redirects and soft 404s">
+    Confirm the URL loads a real, content-rich page rather than redirecting multiple times or returning a "page not found" styled page with a 200 HTTP status code.
+  </Step>
+  <Step title="Check page accessibility">
+    If the page is behind a bot-protection service (such as Cloudflare's challenge page or a CAPTCHA), the AI evaluator will be blocked. Consider whether a public-facing URL better suits your monitoring needs.
+  </Step>
+  <Step title="Update to a publicly accessible URL">
+    If the current URL is not suitable for automated monitoring, update the destination to a publicly accessible page. The AI will re-evaluate on its next cycle.
+  </Step>
+</Steps>
+
+<Note>
+  A single `UNKNOWN_STATUS` result is not necessarily a problem — the AI will re-evaluate on its next cycle. Only investigate if the status remains `UNKNOWN_STATUS` across multiple consecutive evaluations.
+</Note>

@@ -1,0 +1,283 @@
+---
+title: "Problematic Destinations — LinkGuard Evaluations API"
+sidebarTitle: "Problematic Destinations"
+description: "Retrieve all link destinations flagged as NOT_AVAILABLE_PRODUCT by the AI health monitor to power automated alerts and broken-link dashboards."
+---
+
+Use the `evaluations.problematicDestinations` procedure to fetch every destination URL that LinkGuard's AI health monitor has flagged with a status of `NOT_AVAILABLE_PRODUCT`. This is the right starting point for automated alerts, broken-link dashboards, and remediation workflows — it gives you a focused list of destinations that need attention without requiring you to filter through the full evaluation history yourself.
+
+## Endpoint
+
+**Procedure:** `evaluations.problematicDestinations`
+**Type:** Query
+**Auth:** Session cookie required
+
+```
+GET https://<your-linkguard-domain>/trpc/evaluations.problematicDestinations
+```
+
+## Parameters
+
+This procedure takes no input parameters.
+
+## Response
+
+The response is an array of evaluation objects where every item has `status: "NOT_AVAILABLE_PRODUCT"`. The shape of each item is identical to an evaluation object returned by `evaluations.recentEvaluations`.
+
+<ResponseField name="[].id" type="string" required>
+  Unique identifier for the evaluation record.
+</ResponseField>
+
+<ResponseField name="[].linkId" type="string" required>
+  The ID of the link whose destination was evaluated. Use this with
+  `links.getLink` or `links.updateLinkDestinations` to inspect or fix the link.
+</ResponseField>
+
+<ResponseField name="[].accountId" type="string" required>
+  The ID of the account that owns the link.
+</ResponseField>
+
+<ResponseField name="[].destinationUrl" type="string" required>
+  The destination URL that was flagged as unavailable.
+</ResponseField>
+
+<ResponseField name="[].status" type="string" required>
+  Always `"NOT_AVAILABLE_PRODUCT"` for every item in this response.
+</ResponseField>
+
+<ResponseField name="[].reason" type="string" required>
+  AI-generated explanation of why the destination was flagged — for example,
+  `"The destination URL returned a 404 response; the product has been removed."`
+</ResponseField>
+
+<ResponseField name="[].createdAt" type="string" required>
+  ISO 8601 timestamp of when this evaluation was created.
+</ResponseField>
+
+## Example Request
+
+<CodeGroup>
+
+```bash cURL
+curl -G "https://<your-linkguard-domain>/trpc/evaluations.problematicDestinations" \
+  --cookie "session=<your-session-cookie>"
+```
+
+```javascript JavaScript (fetch)
+const res = await fetch(
+  "https://<your-linkguard-domain>/trpc/evaluations.problematicDestinations",
+  { credentials: "include" }
+);
+const { result } = await res.json();
+const broken = result.data; // array of flagged evaluation objects
+```
+
+```typescript TypeScript
+interface Evaluation {
+  id: string;
+  linkId: string;
+  accountId: string;
+  destinationUrl: string;
+  status: "NOT_AVAILABLE_PRODUCT";
+  reason: string;
+  createdAt: string;
+}
+
+const res = await fetch(
+  "https://<your-linkguard-domain>/trpc/evaluations.problematicDestinations",
+  { credentials: "include" }
+);
+const { result } = await res.json() as { result: { data: Evaluation[] } };
+```
+
+</CodeGroup>
+
+## Example Response
+
+```json JSON
+{
+  "result": {
+    "data": [
+      {
+        "id": "eval_001",
+        "linkId": "dAd5d",
+        "accountId": "acc_123",
+        "destinationUrl": "https://amazon.com/bluetooth-headphones",
+        "status": "NOT_AVAILABLE_PRODUCT",
+        "reason": "The product listing returned a 404 response. The item appears to have been removed from the retailer's catalogue.",
+        "createdAt": "2024-01-15T10:30:00Z"
+      },
+      {
+        "id": "eval_002",
+        "linkId": "eFg6e",
+        "accountId": "acc_456",
+        "destinationUrl": "https://apple.com/airpods",
+        "status": "NOT_AVAILABLE_PRODUCT",
+        "reason": "The destination redirects to a generic category page. The specific product is no longer listed.",
+        "createdAt": "2024-01-14T16:45:00Z"
+      }
+    ]
+  }
+}
+```
+
+<Note>
+  An empty array (`[]`) is the ideal response — it means all your monitored
+  destinations are currently healthy.
+</Note>
+
+## Remediation Workflow
+
+Once you have the list of problematic destinations, follow these steps to fix each broken link:
+
+<Steps>
+  <Step title="Identify the affected link">
+    Take the `linkId` from each flagged evaluation and call `links.getLink` to
+    retrieve the full link object and see all its configured destinations.
+  </Step>
+  <Step title="Determine the correct replacement URL">
+    Use the `reason` field to understand why the destination was flagged, then
+    find the correct replacement URL for the product or page.
+  </Step>
+  <Step title="Update the destination">
+    Call `links.updateLinkDestinations` with the `linkId` and an updated
+    `destinations` object that replaces the broken URL. The change propagates
+    instantly across Cloudflare's global edge network.
+  </Step>
+  <Step title="Monitor for re-evaluation">
+    After updating, LinkGuard's AI will re-evaluate the new destination in the
+    next health check cycle. Check `evaluations.recentEvaluations` to confirm
+    the new status is `AVAILABLE_PRODUCT`.
+  </Step>
+</Steps>
+
+## Building Automated Alerts
+
+You can poll `problematicDestinations` on a schedule and send notifications whenever new broken destinations appear.
+
+<Tabs>
+  <Tab title="Slack alert example">
+    ```javascript JavaScript
+    const SLACK_WEBHOOK = process.env.SLACK_WEBHOOK_URL;
+    const LINKGUARD_URL = process.env.LINKGUARD_DOMAIN;
+
+    async function checkAndAlert() {
+      const res = await fetch(
+        `${LINKGUARD_URL}/trpc/evaluations.problematicDestinations`,
+        { credentials: "include", headers: { Cookie: `session=${process.env.SESSION}` } }
+      );
+      const { result } = await res.json();
+      const broken = result.data;
+
+      if (broken.length === 0) return;
+
+      const text = broken
+        .map((e) => `• \`${e.linkId}\` → ${e.destinationUrl}\n  _${e.reason}_`)
+        .join("\n");
+
+      await fetch(SLACK_WEBHOOK, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          text: `🔴 *${broken.length} problematic destination(s) detected*\n${text}`,
+        }),
+      });
+    }
+
+    // Run every 15 minutes via your scheduler
+    checkAndAlert();
+    ```
+  </Tab>
+
+  <Tab title="Email digest example">
+    ```javascript JavaScript
+    async function buildBrokenLinkDigest() {
+      const res = await fetch(
+        `${process.env.LINKGUARD_DOMAIN}/trpc/evaluations.problematicDestinations`,
+        {
+          headers: { Cookie: `session=${process.env.SESSION}` },
+        }
+      );
+      const { result } = await res.json();
+      const broken = result.data;
+
+      if (broken.length === 0) {
+        console.log("All destinations healthy — no digest needed.");
+        return;
+      }
+
+      const rows = broken.map(
+        (e) =>
+          `Link ${e.linkId}: ${e.destinationUrl}\nReason: ${e.reason}\nFlagged at: ${e.createdAt}`
+      );
+
+      return {
+        subject: `[LinkGuard] ${broken.length} broken destination(s) need attention`,
+        body: rows.join("\n\n"),
+      };
+    }
+    ```
+  </Tab>
+</Tabs>
+
+<Warning>
+  Do not use `problematicDestinations` as a replacement for `recentEvaluations`
+  in your audit log. This endpoint returns only currently flagged destinations.
+  Historical evaluations that were later resolved do not appear here. Use
+  `evaluations.recentEvaluations` for a complete audit trail.
+</Warning>
+
+## Error Cases
+
+<AccordionGroup>
+  <Accordion title="401 Unauthorized">
+    Your session cookie is missing or expired. Re-authenticate and retry.
+
+    ```json JSON
+    {
+      "error": {
+        "json": {
+          "message": "UNAUTHORIZED",
+          "code": -32001
+        }
+      }
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="500 Internal Server Error">
+    An unexpected error occurred on the server. Retry with exponential back-off.
+
+    ```json JSON
+    {
+      "error": {
+        "json": {
+          "message": "INTERNAL_SERVER_ERROR",
+          "code": -32603
+        }
+      }
+    }
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Related Endpoints
+
+<CardGroup cols={2}>
+  <Card title="Recent Evaluations" icon="clock-rotate-left" href="/api-reference/evaluations/recent">
+    Page through the full evaluation history for all destinations, including
+    healthy and unknown-status entries.
+  </Card>
+  <Card title="Update Link Destinations" icon="pen-to-square" href="/api-reference/links/update-destinations">
+    Replace a broken destination URL with a working one across all geo-routing
+    rules for a given link.
+  </Card>
+  <Card title="Get Link" icon="link" href="/api-reference/links/get">
+    Retrieve the full link object — including all configured destinations — for
+    a given `linkId`.
+  </Card>
+  <Card title="Active Links" icon="bolt" href="/api-reference/analytics/active-links">
+    See which links are receiving traffic right now to prioritise which broken
+    destinations are most urgent to fix.
+  </Card>
+</CardGroup>

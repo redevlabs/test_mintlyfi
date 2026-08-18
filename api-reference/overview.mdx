@@ -1,0 +1,183 @@
+---
+title: "LinkGuard API Reference: tRPC Endpoints Overview"
+sidebarTitle: "Overview"
+description: "Explore LinkGuard's tRPC-over-HTTP API: learn request formats, response envelopes, authentication, and rate limits before calling any endpoint."
+---
+
+LinkGuard exposes all of its functionality through a [tRPC](https://trpc.io) API served over standard HTTP. Every procedure — whether you are listing links, updating destinations, or fetching click analytics — is available at a single base URL using predictable GET or POST conventions. You do not need a special tRPC client; any HTTP tool such as `curl`, `fetch`, or a REST client works out of the box.
+
+## Base URL
+
+All endpoints share a single base URL:
+
+```text
+https://<your-linkguard-domain>/trpc
+```
+
+Replace `<your-linkguard-domain>` with the domain shown in your LinkGuard dashboard settings. Every procedure path is appended directly to this base — for example, `https://<your-linkguard-domain>/trpc/links.linkList`.
+
+## Procedure Types
+
+LinkGuard procedures fall into two categories that map to different HTTP methods.
+
+<CardGroup cols={2}>
+  <Card title="Queries" icon="magnifying-glass">
+    Read-only operations. Sent as **HTTP GET** requests with input serialized as a URL-encoded `input` query parameter.
+  </Card>
+  <Card title="Mutations" icon="pen-to-square">
+    Write operations that create or modify data. Sent as **HTTP POST** requests with a JSON body.
+  </Card>
+</CardGroup>
+
+## Request Format
+
+### Queries (GET)
+
+Encode your input as a JSON object wrapped in the tRPC envelope, then URL-encode the whole string and pass it as the `input` query parameter.
+
+The raw (un-encoded) envelope structure is:
+
+```json
+{"0": {"json": <inputObject>}}
+```
+
+For example, to call `links.linkList` with `offset: 0`, the un-encoded input is:
+
+```json
+{"0": {"json": {"offset": 0}}}
+```
+
+URL-encoded, the full request looks like:
+
+```bash
+curl -X GET \
+  "https://<your-linkguard-domain>/trpc/links.linkList?input=%7B%220%22%3A%7B%22json%22%3A%7B%22offset%22%3A0%7D%7D%7D" \
+  -H "Cookie: better-auth.session_token=<your-session-token>"
+```
+
+<Tip>
+  Use your browser's `encodeURIComponent()` or any URL-encoding utility to convert the JSON envelope string before appending it to the query parameter.
+</Tip>
+
+### Mutations (POST)
+
+Send a `POST` request with `Content-Type: application/json`. The body uses the same envelope structure:
+
+```json
+{"0": {"json": <inputObject>}}
+```
+
+For example, to call `links.createLink`:
+
+```bash
+curl -X POST \
+  "https://<your-linkguard-domain>/trpc/links.createLink" \
+  -H "Content-Type: application/json" \
+  -H "Cookie: better-auth.session_token=<your-session-token>" \
+  -d '{
+    "0": {
+      "json": {
+        "name": "My Product Link",
+        "destinations": {
+          "default": "https://example.com",
+          "US": "https://example.com/us",
+          "DE": "https://example.com/de"
+        }
+      }
+    }
+  }'
+```
+
+## Response Format
+
+Every successful response is returned in a JSON envelope regardless of procedure type:
+
+```json
+{
+  "result": {
+    "data": {
+      "json": <responseData>
+    }
+  }
+}
+```
+
+The actual payload you care about lives at `result.data.json`. For example, `links.last24HourClicks` returns:
+
+```json
+{
+  "result": {
+    "data": {
+      "json": {
+        "last24Hours": 56,
+        "previous24Hours": 532,
+        "percentChange": 12
+      }
+    }
+  }
+}
+```
+
+### Error Responses
+
+When a procedure fails, LinkGuard returns a standard tRPC error shape with an HTTP status code that reflects the error class:
+
+| HTTP Status | Meaning |
+|---|---|
+| `400` | Bad Request — invalid or missing input |
+| `401` | Unauthorized — missing or expired session cookie |
+| `404` | Not Found — the requested resource does not exist |
+| `500` | Internal Server Error — unexpected failure |
+
+A `404` error body looks like:
+
+```json
+{
+  "error": {
+    "json": {
+      "message": "NOT_FOUND",
+      "code": -32004,
+      "data": {
+        "code": "NOT_FOUND",
+        "httpStatus": 404,
+        "path": "links.getLink"
+      }
+    }
+  }
+}
+```
+
+## Authentication
+
+All LinkGuard API calls require a valid session cookie. Sign in through the LinkGuard dashboard first, then include the `better-auth.session_token` cookie with every request. See the [Authentication guide](/api-reference/authentication) for step-by-step instructions on extracting and using your session token.
+
+<Warning>
+  Requests without a valid session cookie receive a `401 Unauthorized` response. Every example on this page includes the `Cookie` header — never omit it in your own requests.
+</Warning>
+
+## Rate Limiting
+
+LinkGuard runs on Cloudflare Workers, which enforces its own per-account CPU and request limits. Under normal usage you will not encounter these limits. If you send a very high volume of requests in a short window, Cloudflare may return a `429 Too Many Requests` response. Implement exponential back-off in your client to handle this gracefully.
+
+<Info>
+  LinkGuard does not currently impose additional application-level rate limits beyond Cloudflare Workers platform defaults.
+</Info>
+
+## Explore Endpoints
+
+Jump straight to the reference pages for the most commonly used procedures:
+
+<CardGroup cols={2}>
+  <Card title="List Links" icon="list" href="/api-reference/links/list">
+    Retrieve a paginated list of all links in your account.
+  </Card>
+  <Card title="Create a Link" icon="link" href="/api-reference/links/create">
+    Create a new short link with default and geo-based destinations.
+  </Card>
+  <Card title="Clicks Overview" icon="chart-line" href="/api-reference/analytics/clicks-overview">
+    Fetch real-time and historical click metrics across your links.
+  </Card>
+  <Card title="Recent Evaluations" icon="shield-halved" href="/api-reference/evaluations/recent">
+    Review the latest AI health evaluations for your link destinations.
+  </Card>
+</CardGroup>

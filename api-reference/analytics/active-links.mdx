@@ -1,0 +1,161 @@
+---
+title: "Active Links in the Last Hour — Analytics API"
+sidebarTitle: "Active Links"
+description: "Query all links that received at least one click in the past 60 minutes, along with their click counts and last-clicked timestamps."
+---
+
+Use the `links.activeLinks` procedure to retrieve every link in your account that had at least one click in the last 60 minutes. This is useful for building live dashboards, monitoring traffic spikes, or triggering real-time alerts when a link goes unexpectedly quiet.
+
+## Endpoint
+
+**Procedure:** `links.activeLinks`
+**Type:** Query
+**Auth:** Session cookie required
+
+```
+GET https://<your-linkguard-domain>/trpc/links.activeLinks
+```
+
+## Parameters
+
+This procedure takes no input parameters.
+
+## Response
+
+The response is an array of active link objects. Each object describes a link and its recent activity window.
+
+<ResponseField name="[].name" type="string" required>
+  The human-readable name you assigned to the link.
+</ResponseField>
+
+<ResponseField name="[].linkId" type="string" required>
+  The unique identifier for the link.
+</ResponseField>
+
+<ResponseField name="[].clickCount" type="number" required>
+  The number of clicks this link received in the last 60 minutes.
+</ResponseField>
+
+<ResponseField name="[].lastClicked" type="string | null" required>
+  ISO 8601 timestamp of the most recent click on this link, or `null` if click
+  timing data is unavailable.
+</ResponseField>
+
+## Example Request
+
+<CodeGroup>
+
+```bash cURL
+curl -G "https://<your-linkguard-domain>/trpc/links.activeLinks" \
+  --cookie "session=<your-session-cookie>"
+```
+
+```javascript JavaScript (fetch)
+const res = await fetch(
+  "https://<your-linkguard-domain>/trpc/links.activeLinks",
+  {
+    method: "GET",
+    credentials: "include",
+  }
+);
+const { result } = await res.json();
+console.log(result.data); // array of active link objects
+```
+
+</CodeGroup>
+
+## Example Response
+
+```json JSON
+{
+  "result": {
+    "data": [
+      {
+        "name": "Amazon Bluetooth Headphones",
+        "linkId": "dAd5d",
+        "clickCount": 23,
+        "lastClicked": "2024-01-15T14:32:18Z"
+      },
+      {
+        "name": "Apple AirPods",
+        "linkId": "eFg6e",
+        "clickCount": 15,
+        "lastClicked": "2024-01-15T14:28:45Z"
+      },
+      {
+        "name": "Samsung Galaxy Buds",
+        "linkId": "fHj7f",
+        "clickCount": 31,
+        "lastClicked": "2024-01-15T14:35:22Z"
+      },
+      {
+        "name": "Bose QuietComfort",
+        "linkId": "hMn9h",
+        "clickCount": 12,
+        "lastClicked": null
+      }
+    ]
+  }
+}
+```
+
+<Note>
+  An empty array (`[]`) is a valid response. It means no links received any
+  clicks in the last 60 minutes — not an error condition.
+</Note>
+
+## Error Cases
+
+<AccordionGroup>
+  <Accordion title="401 Unauthorized">
+    Your session cookie is missing or expired. Re-authenticate and retry.
+
+    ```json JSON
+    {
+      "error": {
+        "json": {
+          "message": "UNAUTHORIZED",
+          "code": -32001
+        }
+      }
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="500 Internal Server Error">
+    An unexpected error occurred on the server. Check the [LinkGuard status
+    page](https://status.linkguard.io) and retry with exponential back-off.
+
+    ```json JSON
+    {
+      "error": {
+        "json": {
+          "message": "INTERNAL_SERVER_ERROR",
+          "code": -32603
+        }
+      }
+    }
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Usage Tips
+
+<CardGroup cols={2}>
+  <Card title="Live dashboards" icon="gauge-high">
+    Poll `activeLinks` every 30–60 seconds to keep a live activity feed updated
+    without overloading the API.
+  </Card>
+  <Card title="Silence alerts" icon="bell-slash">
+    Compare `clickCount` against your expected traffic baseline to fire alerts
+    when a high-traffic link goes dark.
+  </Card>
+  <Card title="Pair with click counts" icon="chart-line">
+    Combine with `links.totalLinkClickLastHour` to understand what share of your
+    total traffic each active link is driving.
+  </Card>
+  <Card title="Drill into a link" icon="magnifying-glass">
+    Use the returned `linkId` values with `links.getLink` to fetch the full link
+    object, including its geo destinations.
+  </Card>
+</CardGroup>

@@ -1,0 +1,272 @@
+---
+title: "Recent Evaluations — LinkGuard Evaluations API"
+sidebarTitle: "Recent Evaluations"
+description: "Page through AI-generated health evaluations for your link destinations, ordered newest-first, using cursor-based pagination with createdBefore."
+---
+
+Use the `evaluations.recentEvaluations` procedure to fetch the latest AI health evaluations for your link destinations. LinkGuard continuously checks destination URLs and assigns each one a status — `AVAILABLE_PRODUCT`, `NOT_AVAILABLE_PRODUCT`, or `UNKNOWN_STATUS` — along with an AI-generated reason explaining the assessment. Results are returned newest-first and support cursor-based pagination so you can walk back through your full evaluation history.
+
+## Endpoint
+
+**Procedure:** `evaluations.recentEvaluations`
+**Type:** Query
+**Auth:** Session cookie required
+
+```
+GET https://<your-linkguard-domain>/trpc/evaluations.recentEvaluations
+```
+
+## Parameters
+
+<ParamField query="input" type="object">
+  Optional input object. Pass this as a URL-encoded JSON string in the `input`
+  query parameter when calling over HTTP.
+
+  <Expandable title="input properties">
+    <ParamField query="createdBefore" type="string">
+      ISO 8601 timestamp. When provided, only evaluations created strictly
+      before this timestamp are returned. Use the `oldestCreatedAt` value from a
+      previous response to fetch the next page of results.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+## Response
+
+<ResponseField name="data" type="Evaluation[]" required>
+  Array of evaluation objects, ordered newest-first.
+
+  <Expandable title="Evaluation object fields">
+    <ResponseField name="id" type="string" required>
+      Unique identifier for the evaluation record.
+    </ResponseField>
+    <ResponseField name="linkId" type="string" required>
+      The ID of the link whose destination was evaluated.
+    </ResponseField>
+    <ResponseField name="accountId" type="string" required>
+      The ID of the account that owns the link.
+    </ResponseField>
+    <ResponseField name="destinationUrl" type="string" required>
+      The destination URL that was evaluated.
+    </ResponseField>
+    <ResponseField name="status" type="string" required>
+      AI-assigned health status. One of:
+      - `AVAILABLE_PRODUCT` — the destination is reachable and the linked product or page is available.
+      - `NOT_AVAILABLE_PRODUCT` — the destination is unreachable or the product is no longer available.
+      - `UNKNOWN_STATUS` — the AI could not determine availability with confidence.
+    </ResponseField>
+    <ResponseField name="reason" type="string" required>
+      AI-generated natural-language explanation of why this status was assigned.
+    </ResponseField>
+    <ResponseField name="createdAt" type="string" required>
+      ISO 8601 timestamp of when this evaluation was created.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="oldestCreatedAt" type="string | null" required>
+  The `createdAt` timestamp of the oldest evaluation in the current page, or
+  `null` if the returned `data` array is empty. Pass this value as `createdBefore`
+  in your next request to fetch the following page.
+</ResponseField>
+
+## Example Requests
+
+<Tabs>
+  <Tab title="First page">
+    Fetch the most recent evaluations with no cursor:
+
+    <CodeGroup>
+
+    ```bash cURL
+    curl -G "https://<your-linkguard-domain>/trpc/evaluations.recentEvaluations" \
+      --cookie "session=<your-session-cookie>"
+    ```
+
+    ```javascript JavaScript (fetch)
+    const res = await fetch(
+      "https://<your-linkguard-domain>/trpc/evaluations.recentEvaluations",
+      { credentials: "include" }
+    );
+    const { result } = await res.json();
+    const { data, oldestCreatedAt } = result.data;
+    ```
+
+    </CodeGroup>
+  </Tab>
+
+  <Tab title="Next page (with cursor)">
+    Pass `oldestCreatedAt` from the previous response as the `createdBefore` cursor. Encode the `input` object as a JSON string in the query parameter:
+
+    <CodeGroup>
+
+    ```bash cURL
+    curl -G "https://<your-linkguard-domain>/trpc/evaluations.recentEvaluations" \
+      --data-urlencode 'input={"createdBefore":"2024-01-14T16:45:00Z"}' \
+      --cookie "session=<your-session-cookie>"
+    ```
+
+    ```javascript JavaScript (fetch)
+    async function* paginateEvaluations(baseUrl) {
+      let cursor = undefined;
+
+      while (true) {
+        const input  = cursor ? JSON.stringify({ createdBefore: cursor }) : "";
+        const url    = `${baseUrl}/trpc/evaluations.recentEvaluations`
+                     + (input ? `?input=${encodeURIComponent(input)}` : "");
+
+        const res            = await fetch(url, { credentials: "include" });
+        const { result }     = await res.json();
+        const { data, oldestCreatedAt } = result.data;
+
+        yield data;
+
+        if (!oldestCreatedAt || data.length === 0) break;
+        cursor = oldestCreatedAt;
+      }
+    }
+
+    // Usage
+    for await (const page of paginateEvaluations("https://<your-domain>")) {
+      console.log("Page:", page);
+    }
+    ```
+
+    </CodeGroup>
+  </Tab>
+</Tabs>
+
+## Example Response
+
+```json JSON
+{
+  "result": {
+    "data": {
+      "data": [
+        {
+          "id": "eval_004",
+          "linkId": "dAd5d",
+          "accountId": "acc_123",
+          "destinationUrl": "https://amazon.com/bluetooth-headphones",
+          "status": "AVAILABLE_PRODUCT",
+          "reason": "The product page loaded successfully and the item is listed as in stock.",
+          "createdAt": "2024-01-15T10:30:00Z"
+        },
+        {
+          "id": "eval_005",
+          "linkId": "eFg6e",
+          "accountId": "acc_456",
+          "destinationUrl": "https://apple.com/airpods",
+          "status": "NOT_AVAILABLE_PRODUCT",
+          "reason": "The destination URL returned a 404 response; the product has been removed.",
+          "createdAt": "2024-01-14T16:45:00Z"
+        },
+        {
+          "id": "eval_006",
+          "linkId": "fHj7f",
+          "accountId": "acc_789",
+          "destinationUrl": "https://samsung.com/galaxy-buds",
+          "status": "UNKNOWN_STATUS",
+          "reason": "The page loaded but the AI could not determine product availability with confidence.",
+          "createdAt": "2024-01-15T08:20:00Z"
+        }
+      ],
+      "oldestCreatedAt": "2024-01-15T08:20:00Z"
+    }
+  }
+}
+```
+
+## Pagination
+
+Cursor-based pagination lets you walk backward through your evaluation history without missing or duplicating records.
+
+<Steps>
+  <Step title="Fetch the first page">
+    Call `evaluations.recentEvaluations` with no `createdBefore` parameter. The
+    API returns the most recent evaluations and a `oldestCreatedAt` cursor.
+  </Step>
+  <Step title="Check whether there are more pages">
+    If `oldestCreatedAt` is `null` or the returned `data` array is empty, you
+    have reached the end of the history. Stop paginating.
+  </Step>
+  <Step title="Fetch the next page">
+    Pass the `oldestCreatedAt` value from step 1 as `createdBefore` in your
+    next request. Repeat until `oldestCreatedAt` is `null`.
+  </Step>
+</Steps>
+
+<Warning>
+  Do not cache `oldestCreatedAt` across sessions and replay it days later. New
+  evaluations are continuously appended, so stale cursors may skip recently
+  added records. Always start a fresh pagination pass from the first page.
+</Warning>
+
+## Evaluation Statuses
+
+<AccordionGroup>
+  <Accordion title="AVAILABLE_PRODUCT">
+    The AI determined that the destination URL is reachable and the linked
+    product or content is actively available. No action is required.
+  </Accordion>
+  <Accordion title="NOT_AVAILABLE_PRODUCT">
+    The AI determined that the destination is unreachable or the product is no
+    longer available (e.g. 404, out-of-stock page, removed listing). Update or
+    replace the destination URL. You can retrieve all such evaluations at once
+    with `evaluations.problematicDestinations`.
+  </Accordion>
+  <Accordion title="UNKNOWN_STATUS">
+    The AI could not determine availability with confidence — for example,
+    because the page uses heavy JavaScript rendering or returned ambiguous
+    content. Review the `reason` field and check the URL manually.
+  </Accordion>
+</AccordionGroup>
+
+## Error Cases
+
+<AccordionGroup>
+  <Accordion title="400 Bad Request">
+    The `createdBefore` value is not a valid ISO 8601 string.
+
+    ```json JSON
+    {
+      "error": {
+        "json": {
+          "message": "BAD_REQUEST",
+          "code": -32600
+        }
+      }
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="401 Unauthorized">
+    Your session cookie is missing or expired. Re-authenticate and retry.
+
+    ```json JSON
+    {
+      "error": {
+        "json": {
+          "message": "UNAUTHORIZED",
+          "code": -32001
+        }
+      }
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="500 Internal Server Error">
+    An unexpected error occurred on the server. Retry with exponential back-off.
+
+    ```json JSON
+    {
+      "error": {
+        "json": {
+          "message": "INTERNAL_SERVER_ERROR",
+          "code": -32603
+        }
+      }
+    }
+    ```
+  </Accordion>
+</AccordionGroup>

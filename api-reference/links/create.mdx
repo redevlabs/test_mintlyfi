@@ -1,0 +1,96 @@
+---
+title: "Create a Short Link — LinkGuard API Reference"
+sidebarTitle: "Create Link"
+description: "Create a new short link with a name and one or more destination URLs. Optionally add country-specific destinations for geo-based routing from the start."
+---
+
+Use `links.createLink` to generate a new short link in your account. Supply a display name and a `destinations` object that includes at least a `default` URL. You can also provide additional country-code keys at creation time to configure geo-based routing immediately.
+
+## Request
+
+**Procedure:** `links.createLink`
+**Type:** Mutation
+**Endpoint:** `POST /trpc/links.createLink`
+
+<ParamField body="name" type="string" required>
+  A human-readable label for the link. Must be between **1 and 100 characters**.
+</ParamField>
+
+<ParamField body="destinations" type="object" required>
+  Routing table for the link.
+  <Expandable title="Destinations fields">
+    <ParamField body="default" type="string" required>
+      The fallback URL all visitors are sent to when no country-specific rule matches. Must be a valid URL.
+    </ParamField>
+    <ParamField body="[countryCode]" type="string" optional>
+      An optional URL override for a specific country. Use ISO 3166-1 alpha-2 codes as keys (e.g. `"US"`, `"DE"`, `"JP"`). Must be a valid URL.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+## Response
+
+On success the procedure returns a `string` — the `linkId` of the newly created link. Store this identifier to reference the link in subsequent calls.
+
+<ResponseField name="result" type="string" required>
+  The `linkId` of the newly created short link (e.g. `"link_abc123"`).
+</ResponseField>
+
+## Examples
+
+<CodeGroup>
+
+```bash cURL (default only)
+curl -X POST "https://your-domain.linkguard.app/trpc/links.createLink" \
+  --cookie "session=<YOUR_SESSION_COOKIE>" \
+  --header "Content-Type: application/json" \
+  --data '{
+    "name": "Product Launch",
+    "destinations": {
+      "default": "https://example.com/launch"
+    }
+  }'
+```
+
+```bash cURL (with geo destinations)
+curl -X POST "https://your-domain.linkguard.app/trpc/links.createLink" \
+  --cookie "session=<YOUR_SESSION_COOKIE>" \
+  --header "Content-Type: application/json" \
+  --data '{
+    "name": "Spring Sale Campaign",
+    "destinations": {
+      "default": "https://example.com/sale",
+      "US": "https://example.com/us-sale",
+      "GB": "https://example.com/uk-sale",
+      "DE": "https://example.com/de-sale"
+    }
+  }'
+```
+
+</CodeGroup>
+
+### Example response
+
+```json json
+{
+  "result": {
+    "data": "link_abc123"
+  }
+}
+```
+
+## Error cases
+
+<Warning>
+  All requests must include a valid session cookie. Unauthenticated requests return an `UNAUTHORIZED` tRPC error.
+</Warning>
+
+| Code            | Meaning                                                                          |
+| --------------- | -------------------------------------------------------------------------------- |
+| `UNAUTHORIZED`  | The session cookie is missing, expired, or invalid.                              |
+| `BAD_REQUEST`   | `name` is empty, exceeds 100 characters, or a destination value is not a valid URL. |
+| `INTERNAL_SERVER_ERROR` | An unexpected error occurred on the server.                            |
+
+<Note>
+  Country codes must be valid ISO 3166-1 alpha-2 strings (two uppercase letters). Passing an unrecognised code will still save the destination, but LinkGuard's geo-routing engine will never match it.
+</Note>

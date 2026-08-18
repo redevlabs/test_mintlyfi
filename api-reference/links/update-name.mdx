@@ -1,0 +1,72 @@
+---
+title: "Update a Link's Name — LinkGuard API Reference"
+sidebarTitle: "Update Name"
+description: "Rename an existing short link by supplying its linkId and a new display name. The link's destinations and short URL remain entirely unchanged."
+---
+
+Use `links.updateLinkName` to change the display name of an existing short link without touching any of its destinations or routing rules. Pass the link's `linkId` and the replacement `name` string. On success the procedure returns no body — a response with no error indicates the rename was applied.
+
+## Request
+
+**Procedure:** `links.updateLinkName`
+**Type:** Mutation
+**Endpoint:** `POST /trpc/links.updateLinkName`
+
+<ParamField body="linkId" type="string" required>
+  The unique identifier of the link to rename. Obtain this from `links.linkList` or the `linkId` returned by `links.createLink`.
+</ParamField>
+
+<ParamField body="name" type="string" required>
+  The new display name for the link. Must be between **1 and 300 characters**.
+</ParamField>
+
+## Response
+
+This procedure returns `void`. A successful request produces an HTTP `200` response with an empty `data` field. No link object is returned — use `links.getLink` afterward if you need to confirm the stored state.
+
+<ResponseField name="result" type="null">
+  Empty on success. No body is returned.
+</ResponseField>
+
+## Examples
+
+<CodeGroup>
+
+```bash cURL
+curl -X POST "https://your-domain.linkguard.app/trpc/links.updateLinkName" \
+  --cookie "session=<YOUR_SESSION_COOKIE>" \
+  --header "Content-Type: application/json" \
+  --data '{
+    "linkId": "link_abc123",
+    "name": "Summer Sale 2024"
+  }'
+```
+
+</CodeGroup>
+
+### Example response
+
+```json json
+{
+  "result": {
+    "data": null
+  }
+}
+```
+
+## Error cases
+
+<Warning>
+  All requests must include a valid session cookie. Unauthenticated requests return an `UNAUTHORIZED` tRPC error.
+</Warning>
+
+| Code            | Meaning                                                                           |
+| --------------- | --------------------------------------------------------------------------------- |
+| `UNAUTHORIZED`  | The session cookie is missing, expired, or invalid.                               |
+| `BAD_REQUEST`   | `linkId` is missing, `name` is empty, or `name` exceeds 300 characters.           |
+| `NOT_FOUND`     | No link with the supplied `linkId` exists in your account.                        |
+| `INTERNAL_SERVER_ERROR` | An unexpected error occurred on the server.                             |
+
+<Note>
+  Renaming a link affects only its internal label in the LinkGuard dashboard. The short URL your visitors click and all geo-routing destinations remain exactly as configured.
+</Note>

@@ -1,0 +1,120 @@
+{
+  "projectType": "saas",
+  "projectName": "LinkGuard",
+  "projectDescription": "A smart link management platform with geo-based routing, AI-powered broken-link monitoring, real-time click analytics, and revenue protection — built on Cloudflare's global edge network.",
+  "theme": "luma",
+  "primaryColor": "#6366F1",
+  "lightColor": "#EEF2FF",
+  "darkColor": "#3730A3",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Getting Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "authentication"
+            ]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": [
+              "concepts/links",
+              "concepts/geo-routing",
+              "concepts/ai-monitoring",
+              "concepts/analytics"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/create-link",
+              "guides/configure-geo-routing",
+              "guides/monitor-link-health",
+              "guides/reading-analytics"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "configuration/destinations",
+              "configuration/environment"
+            ]
+          },
+          {
+            "group": "Help",
+            "pages": [
+              "help/faq",
+              "help/troubleshooting"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": [
+              "api-reference/overview",
+              "api-reference/authentication"
+            ]
+          },
+          {
+            "group": "Links",
+            "pages": [
+              "api-reference/links/list",
+              "api-reference/links/create",
+              "api-reference/links/get",
+              "api-reference/links/update-name",
+              "api-reference/links/update-destinations"
+            ]
+          },
+          {
+            "group": "Analytics",
+            "pages": [
+              "api-reference/analytics/active-links",
+              "api-reference/analytics/clicks-overview",
+              "api-reference/analytics/clicks-by-country"
+            ]
+          },
+          {
+            "group": "Evaluations",
+            "pages": [
+              "api-reference/evaluations/recent",
+              "api-reference/evaluations/problematic-destinations"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Smart link creation with custom short URLs",
+    "Geo-based routing — one link, multiple destinations by country",
+    "AI-powered link monitoring that detects broken and unavailable destinations",
+    "Real-time click analytics with live dashboard (last 60 min, 24 hr, 30 days)",
+    "Geographic click heatmaps and country/city breakdowns",
+    "Revenue protection with instant alerts for problematic links",
+    "Sub-100ms redirects via Cloudflare global edge network",
+    "Google OAuth authentication via Better Auth",
+    "WebSocket-powered live click updates on the dashboard"
+  ],
+  "publicApiSurface": [
+    "links.linkList — paginated list of all links",
+    "links.createLink — create a new short link with destinations",
+    "links.getLink — retrieve a single link by ID",
+    "links.updateLinkName — rename an existing link",
+    "links.updateLinkDestinations — update default and geo-specific destinations",
+    "links.activeLinks — links with activity in the last hour",
+    "links.totalLinkClickLastHour — total click count over last 60 minutes",
+    "links.last24HourClicks — clicks with percent change vs previous 24 hours",
+    "links.last30DaysClicks — aggregate click count over 30 days",
+    "links.clicksByCountry — click breakdown by country over 30 days",
+    "evaluations.recentEvaluations — paginated AI evaluation history",
+    "evaluations.problematicDestinations — destinations flagged as broken or unavailable"
+  ]
+}

@@ -1,0 +1,76 @@
+---
+title: "LinkGuard FAQ: Common Questions Answered"
+sidebarTitle: "FAQ"
+description: "Answers to the most common questions about LinkGuard — link management, geo-routing, AI monitoring, analytics, and account settings."
+---
+
+Find answers to the most frequently asked questions about LinkGuard below. If you can't find what you're looking for, use the search bar at the top of the page or reach out to support.
+
+<AccordionGroup>
+  <Accordion title="What happens if my destination URL goes down?">
+    LinkGuard's AI monitoring continuously checks the health of your destination URLs. When it detects that a destination is unavailable, it flags the link with a `NOT_AVAILABLE_PRODUCT` status in the Evaluations page and surfaces it in the problematic destinations list on your dashboard.
+
+    The short link itself stays active — visitors are still redirected to the destination URL, even if that page is currently returning an error. To fix the issue, open the link's detail page and update the destination to a working URL. Once you save the new URL, the AI will re-evaluate it on its next monitoring cycle.
+
+    <Note>
+      LinkGuard monitors destinations automatically. You don't need to trigger a manual check — the AI will pick up the new URL and update the evaluation status shortly after you save.
+    </Note>
+  </Accordion>
+
+  <Accordion title="How do I rename a link?">
+    Open the link's detail page by clicking the link name in the Links table on your dashboard. On the detail page, click the name field at the top of the editor, type your new name (1–100 characters), and save. The new name appears immediately throughout the dashboard and analytics views.
+
+    Renaming a link does not affect the short link URL or any of its redirect destinations.
+  </Accordion>
+
+  <Accordion title="Can I change a link's destination after creating it?">
+    Yes. You can update both the default destination and any country-specific geo-routing destinations at any time after creating a link. Navigate to the link's detail page, edit the destination URLs in the link editor, and save your changes. Updates take effect globally within seconds.
+
+    Your short link URL stays the same — only the redirect targets change.
+  </Accordion>
+
+  <Accordion title="What country codes does geo-routing support?">
+    LinkGuard supports all standard ISO 3166-1 alpha-2 two-letter country codes, such as `US` (United States), `GB` (United Kingdom), `DE` (Germany), and `FR` (France). Codes must be entered in uppercase.
+
+    A complete list of valid codes is maintained by the ISO. You can browse the full list at [iso.org](https://www.iso.org/iso-3166-country-codes.html). If you enter an invalid or unrecognized code, the link editor will show a validation error and prevent the change from being saved.
+  </Accordion>
+
+  <Accordion title="How quickly does AI monitoring detect a broken destination?">
+    LinkGuard's AI monitoring runs on a continuous cycle. In most cases, a destination that goes down is detected and flagged within a short interval after it becomes unavailable. The exact timing depends on the monitoring schedule for your account.
+
+    Once a destination is flagged, the `NOT_AVAILABLE_PRODUCT` status appears on your Evaluations page and the link surfaces in the problematic destinations section of your dashboard. You can review the most recent evaluation timestamps on the Evaluations page to see exactly when each check ran.
+  </Accordion>
+
+  <Accordion title="What does UNKNOWN_STATUS mean in the Evaluations page?">
+    `UNKNOWN_STATUS` means the AI attempted to evaluate your destination URL but could not reach a definitive conclusion about whether the product or page is available. This can happen when:
+
+    - The destination URL requires authentication or login to view
+    - The page returns an ambiguous response (such as a soft 404 or a redirect loop)
+    - The page is behind a bot-detection system that blocks automated checks
+    - The URL is temporarily unreachable due to network issues
+
+    If you see `UNKNOWN_STATUS` repeatedly for the same link, check that the destination URL is publicly accessible without authentication. If the page is intentionally gated, consider whether LinkGuard's AI monitoring is the right fit for that destination.
+  </Accordion>
+
+  <Accordion title="Can I delete a link?">
+    Link deletion is not currently available through the self-service dashboard. If you need to remove a link, contact LinkGuard support with the link name and ID. In the meantime, you can update the link's destination to a page of your choice — for example, a "this link is no longer active" landing page — to effectively retire the link without deleting it.
+  </Accordion>
+
+  <Accordion title="How do I copy my short link URL?">
+    In the Links table on your dashboard, find the link you want to share. Click the copy icon next to the short link URL in that row — the URL is copied to your clipboard instantly. You can also find the full short link on the link's detail page.
+
+    <Tip>
+      Always copy the short link from the dashboard rather than manually typing it to avoid errors in the link ID.
+    </Tip>
+  </Accordion>
+
+  <Accordion title="Why is the live indicator showing red on the dashboard?">
+    The red live indicator means the dashboard has lost its real-time WebSocket connection to LinkGuard's edge network. This can happen if your internet connection drops briefly, your browser tab goes to sleep, or there is a temporary network interruption.
+
+    To restore the live connection, refresh the page. The indicator will turn green once the WebSocket reconnects successfully. If the indicator stays red after refreshing, check your internet connection and try again.
+  </Accordion>
+
+  <Accordion title="What is the maximum length for a link name?">
+    Link names can be between 1 and 100 characters long. There is no restriction on which characters you use — letters, numbers, spaces, and special characters are all allowed. The link editor will show a validation error if you try to save a name that exceeds 100 characters or leave the name field empty.
+  </Accordion>
+</AccordionGroup>

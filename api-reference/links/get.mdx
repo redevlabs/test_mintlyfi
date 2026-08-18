@@ -1,0 +1,118 @@
+---
+title: "Get a Link by ID — LinkGuard API Reference"
+sidebarTitle: "Get Link"
+description: "Fetch the full details of a single short link by its linkId, including its name, all destination URLs, and created and updated timestamps."
+---
+
+Use `links.getLink` to retrieve the complete record for one short link. Pass the link's `linkId` and the procedure returns everything stored against that link — its display name, full destinations routing table, and both timestamps. If no link with the supplied ID exists in your account, the procedure raises a `NOT_FOUND` error.
+
+## Request
+
+**Procedure:** `links.getLink`
+**Type:** Query
+**Endpoint:** `GET /trpc/links.getLink`
+
+<ParamField query="linkId" type="string" required>
+  The unique identifier of the link to retrieve. Obtain this from `links.linkList` or the `linkId` returned by `links.createLink`.
+</ParamField>
+
+## Response
+
+The procedure returns a single link object with all stored fields.
+
+<ResponseField name="result" type="object" required>
+  <Expandable title="Link object fields">
+    <ResponseField name="linkId" type="string" required>
+      Unique identifier for the link.
+    </ResponseField>
+    <ResponseField name="accountId" type="string" required>
+      Identifier of the account that owns this link.
+    </ResponseField>
+    <ResponseField name="name" type="string" required>
+      Human-readable label for the link. Between 1 and 100 characters.
+    </ResponseField>
+    <ResponseField name="destinations" type="object" required>
+      Routing table for the link. Always contains a `default` URL. May also contain ISO 3166-1 alpha-2 country code keys (e.g. `"US"`, `"GB"`) that override the default for visitors from those countries.
+      <Expandable title="Destinations fields">
+        <ResponseField name="default" type="string" required>
+          The fallback URL for visitors whose country does not match any specific rule.
+        </ResponseField>
+        <ResponseField name="[countryCode]" type="string" optional>
+          A URL override for a specific country identified by its ISO 3166-1 alpha-2 code.
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+    <ResponseField name="created" type="string" required>
+      ISO 8601 timestamp of when the link was created.
+    </ResponseField>
+    <ResponseField name="updated" type="string" required>
+      ISO 8601 timestamp of the most recent update to the link.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## Examples
+
+<CodeGroup>
+
+```bash cURL
+curl "https://your-domain.linkguard.app/trpc/links.getLink?input=%7B%22linkId%22%3A%22link_abc123%22%7D" \
+  --cookie "session=<YOUR_SESSION_COOKIE>"
+```
+
+</CodeGroup>
+
+### Example response
+
+```json json
+{
+  "result": {
+    "data": {
+      "linkId": "link_abc123",
+      "accountId": "acct_xyz789",
+      "name": "Spring Sale Campaign",
+      "destinations": {
+        "default": "https://example.com/sale",
+        "US": "https://example.com/us-sale",
+        "GB": "https://example.com/uk-sale"
+      },
+      "created": "2024-03-01T09:00:00Z",
+      "updated": "2024-03-15T12:30:00Z"
+    }
+  }
+}
+```
+
+### NOT_FOUND error response
+
+```json json
+{
+  "error": {
+    "json": {
+      "message": "NOT_FOUND",
+      "code": -32004,
+      "data": {
+        "code": "NOT_FOUND",
+        "httpStatus": 404
+      }
+    }
+  }
+}
+```
+
+## Error cases
+
+<Warning>
+  All requests must include a valid session cookie. Unauthenticated requests return an `UNAUTHORIZED` tRPC error.
+</Warning>
+
+| Code            | Meaning                                                             |
+| --------------- | ------------------------------------------------------------------- |
+| `UNAUTHORIZED`  | The session cookie is missing, expired, or invalid.                 |
+| `NOT_FOUND`     | No link with the supplied `linkId` exists in your account.          |
+| `BAD_REQUEST`   | The `linkId` field is missing or could not be parsed.               |
+| `INTERNAL_SERVER_ERROR` | An unexpected error occurred on the server.               |
+
+<Tip>
+  Always handle `NOT_FOUND` in your integration. Link IDs can become invalid if a link is deleted — check for this error rather than assuming a stored ID is always present.
+</Tip>

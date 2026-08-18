@@ -1,47 +1,81 @@
 ---
-title: "Quickstart"
-description: "Begin with a guide on the fastest path to a successful outcome"
+title: "Get Started with LinkGuard in 5 Minutes"
+sidebarTitle: "Quickstart"
+description: "Sign up, create your first smart link, configure its destination, and watch live click data appear on your dashboard — all in under five minutes."
 ---
 
-Describe how someone begins using your product. What is the first thing they need to do? Are there any prerequisites?
-
-A quickstart should take someone from zero to using your product. They'll get a quick win and a sense of what they can accomplish.
-
-## Prerequisites
-
-Before you begin, you must have:
-
-- Requirement one (for example, Node.js 18+, a free account, an API key)
-- Requirement two (for example, a compatible device, a compatible browser, a compatible operating system)
-
-## Get started
+Follow these steps to go from a brand-new account to a fully working short link that tracks real-time clicks and is ready to accept geo-routing rules. No configuration is required before you start — LinkGuard works out of the box the moment you sign in.
 
 <Steps>
-  <Step title="Install">
-    Describe how to install your product or sign up.
 
-    ```bash
-    npm install your-package
-    ```
-  </Step>
-  <Step title="Configure">
-    Describe any setup or configuration needed before first use.
+  <Step title="Sign in with Google">
+    Open the LinkGuard app URL in your browser. On the landing page, click **Get Started** or **Sign In**. A dialog appears with a single **Continue with Google** button. Click it, choose your Google account, and you are redirected to your dashboard. LinkGuard uses Google OAuth, so there is no password to create or remember.
 
-    ```bash
-    your-cli init
-    ```
+    <Tip>
+      If you are already signed into a Google account in the same browser, the login completes in one click — no credentials to type.
+    </Tip>
   </Step>
-  <Step title="Run it">
-    Show the first thing a user does to see it working.
 
-    ```bash
-    your-cli start
-    ```
+  <Step title="Create your first link">
+    From the dashboard, click **Create Link** in the sidebar or the prominent **Create Link** button in the main content area. A creation dialog opens.
+
+    Fill in the two required fields:
+
+    | Field | Description |
+    |---|---|
+    | **Link Name** | A memorable internal label (1–100 characters). Visitors never see this. |
+    | **Destination URL** | The full URL you want visitors sent to, e.g. `https://example.com`. |
+
+    Click **Create** to submit. LinkGuard calls `links.createLink` behind the scenes and returns a unique `linkId` for your new link.
+
+    <Note>
+      The destination URL must be a valid, fully-qualified URL including the `https://` scheme. Relative paths are not accepted.
+    </Note>
   </Step>
+
+  <Step title="Explore the link detail page">
+    After creation, you land automatically on the link detail page for your new link. This page contains everything you need to manage the link going forward:
+
+    - **Link Name editor** — click the pencil icon to rename the link at any time. Changes are saved immediately via `links.updateLinkName`.
+    - **Default URL editor** — displays the destination URL you entered. Click the pencil icon to update it. This URL catches all visitors whose country does not match a geo-specific rule.
+    - **Geo Routing toggle** — a switch labelled **Geo Routing**. Flip it on to reveal the geographic destinations panel where you can add country-specific URLs. Flip it off to collapse the panel; if country-specific destinations exist you will be asked to confirm their removal.
+
+    <Info>
+      The link detail page fetches data via `links.getLink` and re-validates automatically, so any edits you make from another tab appear here within seconds.
+    </Info>
+  </Step>
+
+  <Step title="Copy your short link and share it">
+    At the top of the link detail page, your short URL is displayed next to the link name badge. Click **Copy** to copy it to your clipboard, then paste it anywhere — email campaigns, social posts, ad creatives, or documentation.
+
+    Every time someone visits your short link, LinkGuard resolves their location on the Cloudflare edge and redirects them in under 100ms to the correct destination.
+  </Step>
+
+  <Step title="Watch clicks appear on the dashboard">
+    Return to the **Dashboard** from the sidebar. The metrics cards at the top of the page update automatically every five seconds:
+
+    - **Clicks in Last 60 Minutes** — live activity count from `links.totalLinkClickLastHour`
+    - **Clicks in Last 24 Hours** — today's total with a percentage change versus yesterday from `links.last24HourClicks`
+    - **Clicks in Last 30 Days** — rolling 30-day total from `links.last30DaysClicks`
+
+    Scroll down to see the **Active Links** table, the **Top Countries** breakdown, and the world-map heat overlay — all populated the moment your link receives its first click.
+
+    <Tip>
+      Share your new link with a colleague or open it in a private browser tab to generate your first click and see the dashboard update in real time.
+    </Tip>
+  </Step>
+
 </Steps>
 
-<Tip>
-  Give people a way to get help. This could be a link to a support page, a chat with a customer support agent, or a forum for your product.
+## What's Next
 
-  Example: Need help? Reach out to us at [support@yourcompany.com](mailto:support@yourcompany.com).
-</Tip>
+Now that your first link is live, go deeper with geo-based routing to send visitors from specific countries to tailored destinations.
+
+<CardGroup cols={2}>
+  <Card title="Geo Routing Concepts" icon="earth-americas" href="/concepts/geo-routing">
+    Understand how LinkGuard matches a visitor's country code to the right destination URL.
+  </Card>
+  <Card title="Configure Geo Routing" icon="map-pin" href="/guides/configure-geo-routing">
+    Step-by-step walkthrough for adding country-specific destinations to an existing link.
+  </Card>
+</CardGroup>

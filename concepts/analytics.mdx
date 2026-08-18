@@ -1,0 +1,81 @@
+---
+title: "Analytics & Click Tracking in LinkGuard"
+sidebarTitle: "Analytics"
+description: "Monitor your link performance with live click metrics, geographic breakdowns, an interactive world map, and real-time WebSocket-powered updates."
+---
+
+LinkGuard's analytics dashboard gives you a live, continuously refreshing view of how your links are performing — from a rolling 30-day total down to activity happening right now. Every metric is powered by data collected at Cloudflare's global edge, so click counts are accurate regardless of where in the world your visitors are coming from.
+
+## Metrics Cards
+
+The three cards at the top of your dashboard give you an at-a-glance summary of click activity across all your links.
+
+<CardGroup cols={3}>
+  <Card title="Clicks in Last 30 Days" icon="calendar">
+    A rolling total of all clicks recorded over the past 30 days. Use this number to gauge overall link performance and month-over-month trends.
+  </Card>
+  <Card title="Clicks in Last 24 Hours" icon="chart-line">
+    The total clicks in the past 24 hours, paired with a percentage change compared to the previous 24-hour window. A green figure means traffic is up; red means it's down.
+  </Card>
+  <Card title="Clicks in Last 60 Minutes" icon="clock">
+    A live count of clicks recorded in the last hour, labelled **Live activity**. This is your real-time pulse check on current traffic.
+  </Card>
+</CardGroup>
+
+All three metric cards refresh automatically every **5 seconds** — you never need to reload the page to see the latest numbers.
+
+## Live WebSocket Connection
+
+The dashboard maintains a persistent WebSocket connection to receive real-time click events as they happen at the edge. A status indicator in the header shows you the current connection state:
+
+- **Connected** — the WebSocket is active and click data is streaming live.
+- **Disconnected** — the connection has been interrupted. The dashboard will attempt to reconnect automatically; existing metrics continue to refresh on the 5-second polling interval in the meantime.
+
+<Info>
+  The live WebSocket feeds both the **Active Areas** map and the **Active Region** map with real-time click coordinates, making the pulsing markers on the map reflect actual visitor activity in near real time.
+</Info>
+
+## Geographic Breakdown
+
+Two complementary views help you understand where your clicks are coming from.
+
+<Tabs>
+  <Tab title="Top Countries Table">
+    The **Top Countries** table ranks every country by total clicks recorded over the past 30 days. Each row shows the country name and its click count, letting you quickly identify your highest-traffic markets and validate your geo-routing configuration.
+  </Tab>
+  <Tab title="Active Areas Map">
+    The **Active Areas** map displays a world map with pulsing red markers at the precise coordinates of recent clicks streamed over the WebSocket connection. Marker size scales with click density — a larger, more energetic pulse means more clicks are arriving from that location. Use this view to see geographic hotspots at a glance.
+  </Tab>
+  <Tab title="Active Region Map">
+    The **Active Region** map lets you zoom into a specific continent or region — Americas, Europe, Africa, Asia, and more — using the region selector drop-down. It renders the same real-time click markers as the Active Areas map but at a higher zoom level, making it easier to distinguish activity within dense regions.
+  </Tab>
+</Tabs>
+
+## Active Links Table
+
+Below the maps, the **Active Links** table shows every link that received at least one click in the past 60 minutes. Each row displays:
+
+- **Name** — the human-readable label you gave the link
+- **Clicks** — the number of clicks recorded in the last hour
+- **Last Clicked** — a relative timestamp (e.g. "2 minutes ago") showing when the most recent click arrived
+
+Click any row to navigate directly to that link's detail page. If no clicks have been recorded in the past hour, the table displays a "No link clicks in the last 60 Minutes" message.
+
+<Tip>
+  Combine the Active Links table with the Clicks in Last 60 Minutes metric card to get a fast read on which specific links are driving your current live traffic.
+</Tip>
+
+## Data Refresh Summary
+
+| Data Source | Refresh Method | Interval |
+|-------------|---------------|----------|
+| Clicks in Last 60 Minutes | Polling | Every 5 seconds |
+| Clicks in Last 24 Hours | Polling | Every 5 seconds |
+| Clicks in Last 30 Days | Polling | Every 5 seconds |
+| Active Links Table | Polling | Every 5 seconds |
+| Active Areas Map markers | WebSocket (live) | Real time |
+| Active Region Map markers | WebSocket (live) | Real time |
+
+<Note>
+  Analytics data is aggregated at the edge across Cloudflare's global network. There is no sampling — every click on every link is counted.
+</Note>

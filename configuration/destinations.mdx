@@ -1,0 +1,84 @@
+---
+title: "Configuring Link Destinations in LinkGuard"
+sidebarTitle: "Destinations"
+description: "Control where your short link sends visitors. Set a default URL and add country-specific overrides using ISO 3166-1 alpha-2 codes."
+---
+
+Every LinkGuard short link is backed by a `destinations` object that determines exactly where visitors land when they click your link. At minimum you must supply a `default` URL — the fallback for any visitor whose country is not explicitly listed. From there you can layer in as many country-specific URLs as you need, routing visitors to the most relevant page based on their IP geolocation.
+
+## How destinations work
+
+When a visitor clicks your short link, LinkGuard resolves their country from their IP address using Cloudflare's edge geolocation data. It then checks your `destinations` object for a matching ISO 3166-1 alpha-2 country code. If a match is found, the visitor is redirected to that country's URL. If no match exists — or if geolocation cannot be determined — the visitor is sent to `default`.
+
+<Info>
+  Geolocation lookups happen at the edge, so redirects are resolved in milliseconds with no round-trip to an origin server.
+</Info>
+
+## The destinations object
+
+<ParamField body="default" type="string" required>
+  The fallback URL for all visitors whose country does not match any listed country code. Must be a valid, fully-qualified URL (e.g. `https://example.com`). This field is always required.
+</ParamField>
+
+<ParamField body="[countryCode]" type="string">
+  A URL to redirect visitors from a specific country. The key must be a valid ISO 3166-1 alpha-2 two-letter country code in uppercase (e.g. `US`, `GB`, `DE`). You can include as many country codes as your routing strategy requires. Each value must be a valid, fully-qualified URL.
+</ParamField>
+
+## Sample destinations object
+
+The following example shows a `destinations` object with a default URL and three country-specific overrides:
+
+```json
+{
+  "default": "https://example.com/global",
+  "US": "https://example.com/us",
+  "GB": "https://example.com/gb",
+  "DE": "https://example.com/de"
+}
+```
+
+In this configuration:
+- Visitors from the United States land on `/us`
+- Visitors from Great Britain land on `/gb`
+- Visitors from Germany land on `/de`
+- All other visitors land on `/global`
+
+## Setting destinations
+
+You can configure a link's destinations at two points in the link lifecycle:
+
+<Steps>
+  <Step title="At creation time">
+    When you create a new link, supply both the link name and the full `destinations` object — including `default` and any country codes you want to target right away.
+  </Step>
+  <Step title="After creation">
+    Open the link's detail page from the Links table in your dashboard, then edit the destinations directly in the link editor. Changes take effect globally as soon as you save.
+  </Step>
+</Steps>
+
+<Note>
+  Updating destinations does not change your short link URL. The same short link continues to work; only the redirect targets change.
+</Note>
+
+## Country code reference
+
+Use standard ISO 3166-1 alpha-2 codes. A few common examples:
+
+| Country | Code |
+|---------|------|
+| United States | `US` |
+| United Kingdom | `GB` |
+| Germany | `DE` |
+| France | `FR` |
+| Canada | `CA` |
+| Australia | `AU` |
+| Japan | `JP` |
+| Brazil | `BR` |
+
+<Tip>
+  A full list of ISO 3166-1 alpha-2 codes is maintained by the ISO at [iso.org](https://www.iso.org/iso-3166-country-codes.html). LinkGuard validates that any code you enter matches this standard before saving.
+</Tip>
+
+<Warning>
+  Country codes are case-sensitive and must be uppercase. Entering `us` instead of `US` will fail validation and the destination will not be saved.
+</Warning>

@@ -1,0 +1,87 @@
+---
+title: "Understanding Links in LinkGuard"
+sidebarTitle: "Links"
+description: "Learn how links work in LinkGuard — the core building block for short URL creation, geo-routing, click tracking, and AI health monitoring."
+---
+
+A **link** is the fundamental unit in LinkGuard. Every link maps a unique short URL to one or more destination URLs, lets you route visitors by country, tracks every click in real time, and is continuously evaluated by LinkGuard's AI to catch broken or unavailable pages before they hurt your traffic.
+
+## Anatomy of a Link
+
+Each link carries four key pieces of information: a human-readable name you choose, an auto-generated `linkId` that forms your short URL, a `destinations` object that controls where visitors land, and timestamps that record when the link was created and last modified.
+
+```typescript
+{
+  linkId: string,        // e.g. "link_abc123"
+  name: string,          // human-readable label (1–100 characters)
+  destinations: {
+    default: string,     // fallback URL (required)
+    US: string,          // optional country overrides
+    GB: string,
+    // ...
+  },
+  created: string,       // ISO 8601 timestamp
+  updated: string        // ISO 8601 timestamp
+}
+```
+
+## Your Short Link URL
+
+Once you create a link, its public-facing short URL follows this pattern:
+
+```
+https://<your-domain>/<linkId>
+```
+
+For example, if your `linkId` is `link_abc123` and your domain is `go.example.com`, the short link is:
+
+```
+https://go.example.com/link_abc123
+```
+
+Every click on that URL is resolved at Cloudflare's global edge network — typically in under a millisecond — before the visitor is forwarded to the matching destination.
+
+## Destinations: Default and Geo-Specific
+
+The `destinations` object is the heart of every link. It must always include a `default` key, which is the fallback URL used whenever no country-specific rule applies. You can add as many country-code keys as you need (using [ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) codes such as `US`, `GB`, or `DE`) to redirect visitors from those countries to different pages.
+
+<Note>
+  The `default` destination is required and cannot be removed. It guarantees that every visitor receives a valid redirect, regardless of their location.
+</Note>
+
+## Updating a Link
+
+You can rename a link or change its destinations at any time from the link detail page — without creating a new short URL or breaking existing traffic. LinkGuard applies the changes immediately across the edge network.
+
+<CardGroup cols={2}>
+  <Card title="Rename a Link" icon="pen">
+    Change the human-readable label via **Update Name** on the link detail page. The `linkId` and short URL remain unchanged.
+  </Card>
+  <Card title="Update Destinations" icon="arrow-right-arrow-left">
+    Edit the default URL or add, change, and remove geo-specific destinations from the **Destinations** editor without any downtime.
+  </Card>
+</CardGroup>
+
+## Click Tracking
+
+LinkGuard records every click against the link that was hit. The dashboard surfaces this data as:
+
+- **Clicks in Last 60 Minutes** — live activity, refreshed every 5 seconds
+- **Clicks in Last 24 Hours** — with a percentage change versus the previous 24-hour window
+- **Clicks in Last 30 Days** — rolling total
+
+See [Analytics & Click Tracking](/concepts/analytics) for a full breakdown of the dashboard metrics.
+
+## AI Health Evaluations
+
+LinkGuard's AI continuously scans every destination URL in your links and assigns one of three statuses:
+
+| Status | Meaning |
+|--------|---------|
+| `AVAILABLE_PRODUCT` | The destination is reachable and the product is available. |
+| `NOT_AVAILABLE_PRODUCT` | The destination is flagged — the product or page is unavailable. |
+| `UNKNOWN_STATUS` | The evaluation could not determine a definitive status. |
+
+When a destination is flagged as `NOT_AVAILABLE_PRODUCT`, it appears in the **Problematic Links** panel on your dashboard. Navigate to the affected link and update the destination URL to resolve the issue.
+
+See [AI Link Monitoring](/concepts/ai-monitoring) for more detail on evaluation statuses and how to respond to flagged links.

@@ -1,0 +1,139 @@
+---
+title: "LinkGuard Configuration Options & Validation Rules"
+sidebarTitle: "Configuration"
+description: "A complete reference for every setting you control in LinkGuard — link names, destination URLs, geo-routing, and country codes with validation rules."
+---
+
+LinkGuard gives you precise control over how each link behaves through a small set of well-defined configuration options. Understanding the allowed values and validation rules for each setting helps you avoid errors and get your links working exactly as intended. All settings described here are configured through the product UI — no code or server configuration required.
+
+## Settings reference
+
+<Accordion title="Link Name">
+  The link name is a human-readable label that identifies your link throughout the dashboard — in the Links table, the link detail page, and analytics views.
+
+  | Property | Value |
+  |----------|-------|
+  | **Type** | String |
+  | **Required** | Yes |
+  | **Min length** | 1 character |
+  | **Max length** | 100 characters |
+  | **Allowed characters** | Any printable characters |
+
+  **Validation rules:**
+  - Must not be empty
+  - Must not exceed 100 characters
+  - Leading and trailing whitespace is not recommended as it may cause display inconsistencies
+
+  **Where to configure:** Enter the name in the "Link Name" field when creating a new link, or use the rename option on the link detail page to update it later.
+
+  <Tip>
+    Choose descriptive names like `"Summer Sale — US Homepage"` so you can quickly identify links in analytics without opening each one.
+  </Tip>
+</Accordion>
+
+<Accordion title="Destination URLs">
+  Destination URLs are the addresses your short link redirects visitors to. You set one default URL (required) and optionally add country-specific URLs for geo-routing.
+
+  | Property | Value |
+  |----------|-------|
+  | **Type** | String (URL) |
+  | **Required** | Yes (at least `default`) |
+  | **Format** | Fully-qualified URL |
+  | **Recommended scheme** | `https://` |
+
+  **Validation rules:**
+  - Must be a valid, well-formed URL
+  - Must include a scheme (e.g. `https://`)
+  - Must include a hostname (e.g. `example.com`)
+  - Query strings and paths are supported (e.g. `https://example.com/page?ref=link`)
+
+  **Where to configure:** Set the default URL and any geo destinations in the link editor when creating or editing a link.
+
+  <Warning>
+    Entering an invalid URL (for example, omitting `https://` or mistyping the domain) will fail validation and prevent the link from being saved. Always copy-paste URLs directly from your browser address bar to avoid typos.
+  </Warning>
+
+  **Examples of valid destination URLs:**
+
+  ```text
+  https://example.com
+  https://shop.example.com/sale?utm_source=linkguard
+  https://example.com/landing-page#section
+  ```
+</Accordion>
+
+<Accordion title="Geo-Routing Toggle">
+  The geo-routing toggle enables or disables country-specific redirects for a link. When geo-routing is enabled, LinkGuard checks the visitor's country against your configured country codes and routes accordingly. When disabled, all visitors are sent to the `default` destination regardless of location.
+
+  | Property | Value |
+  |----------|-------|
+  | **Type** | Boolean |
+  | **Default** | Disabled (off) |
+  | **Options** | Enabled / Disabled |
+
+  **Behavior:**
+
+  | State | Redirect logic |
+  |-------|---------------|
+  | **Disabled** | All visitors → `default` URL |
+  | **Enabled** | Visitors matched by country code → country URL; unmatched visitors → `default` URL |
+
+  **Where to configure:** Toggle geo-routing on the link detail or link editor page. You can enable it at creation time or switch it on later without changing your short link URL.
+
+  <Note>
+    Enabling geo-routing has no effect until you add at least one country code destination. If geo-routing is on but no country codes are configured, all visitors still go to `default`.
+  </Note>
+</Accordion>
+
+<Accordion title="Country Codes">
+  Country codes are the keys in your `destinations` object that map specific countries to specific URLs. LinkGuard uses ISO 3166-1 alpha-2 two-letter codes to identify countries.
+
+  | Property | Value |
+  |----------|-------|
+  | **Type** | String |
+  | **Format** | ISO 3166-1 alpha-2 |
+  | **Length** | Exactly 2 characters |
+  | **Case** | Uppercase only |
+
+  **Validation rules:**
+  - Must be exactly two characters
+  - Must be uppercase (e.g. `US`, not `us`)
+  - Must be a recognized ISO 3166-1 alpha-2 code
+  - Duplicate country codes in a single link are not allowed
+
+  **Where to configure:** Add country codes in the geo-routing section of the link editor. Each code is paired with its destination URL.
+
+  **Common country codes:**
+
+  | Country | Code |
+  |---------|------|
+  | United States | `US` |
+  | United Kingdom | `GB` |
+  | Germany | `DE` |
+  | France | `FR` |
+  | Canada | `CA` |
+  | Australia | `AU` |
+  | Japan | `JP` |
+  | Brazil | `BR` |
+  | India | `IN` |
+  | Spain | `ES` |
+
+  <Tip>
+    You can add country codes one at a time or configure several at once before saving. LinkGuard validates all codes in the batch before committing any changes.
+  </Tip>
+</Accordion>
+
+## Validation summary
+
+Use this table as a quick reference before saving a link:
+
+| Setting | Required | Allowed values | Common mistake |
+|---------|----------|---------------|----------------|
+| Link name | Yes | 1–100 chars | Leaving it blank |
+| Default URL | Yes | Valid URL with scheme | Missing `https://` |
+| Country destination URL | No | Valid URL with scheme | Typo in domain |
+| Country code | No (if geo-routing on) | 2-char uppercase ISO code | Using lowercase (`us`) |
+
+<Note>
+  All validation runs client-side in the link editor before your changes are submitted, so you will see inline error messages immediately if something is invalid.
+</Note>

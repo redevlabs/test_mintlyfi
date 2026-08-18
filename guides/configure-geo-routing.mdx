@@ -1,0 +1,64 @@
+---
+title: "Configure Geo-Based Routing for a Link"
+sidebarTitle: "Configure Geo-Routing"
+description: "Learn how to route visitors to different destination URLs based on their country, using LinkGuard's geo-routing feature on any existing link."
+---
+
+Geo-routing lets a single short link send visitors to different destination URLs depending on the country their request originates from. Any country you haven't explicitly configured falls back to the **Default** destination, so your link always works everywhere.
+
+<Tip>
+  Geo-routing is especially powerful for localized landing pages (translate content per region), region-specific pricing pages (show local currency), and geo-restricted offers (keep a promotion visible only in eligible countries).
+</Tip>
+
+<Steps>
+  <Step title="Open the link detail page">
+    Go to the **Links** list in the sidebar and click the row for the link you want to configure. The link detail page opens, showing the current link name, the default destination URL, and the link editor.
+  </Step>
+
+  <Step title="Enable the Geo-Routing toggle">
+    In the link editor panel, locate the **Geo-Routing** toggle and switch it on. The **Geographic Destinations** section appears directly below the toggle.
+  </Step>
+
+  <Step title="Add a geo destination">
+    Click **Add Destination** inside the Geographic Destinations section. A new row appears with two fields: a country selector and a URL input.
+  </Step>
+
+  <Step title="Select a country code">
+    Click the country selector dropdown and choose the country you want to target. Countries are identified by their **ISO 3166-1 alpha-2** code — for example, `US` for the United States, `GB` for the United Kingdom, `DE` for Germany, and `AU` for Australia.
+  </Step>
+
+  <Step title="Enter the destination URL for that country">
+    In the URL field next to the country selector, type or paste the destination URL visitors from that country should be sent to. The URL must start with `https://` and pass standard URL format validation.
+  </Step>
+
+  <Step title="Save the geo destination">
+    Click **Save** on the row. The new geo destination is confirmed and added to the destinations list beneath the default URL.
+  </Step>
+
+  <Step title="Add more countries (optional)">
+    Repeat steps 3–6 for every additional country you want to target. There is no limit on the number of country-specific destinations you can add to a single link.
+  </Step>
+
+  <Step title="Understand the fallback behaviour">
+    Any visitor whose country does **not** match a configured country code is routed to the **Default** destination. This ensures your link always resolves, even for countries you haven't explicitly mapped.
+
+    <Note>
+      The **Default** destination is required and cannot be removed. It acts as the catch-all for all unmatched countries and must always contain a valid URL.
+    </Note>
+  </Step>
+</Steps>
+
+## Destinations object structure
+
+When you save your geo destinations, LinkGuard stores them as a single JSON object. Here is an example of what a fully-configured destinations object looks like:
+
+```json
+{
+  "default": "https://example.com/global",
+  "US": "https://example.com/us",
+  "GB": "https://example.com/uk",
+  "DE": "https://example.com/de"
+}
+```
+
+The `default` key is always present. Every other key is an ISO 3166-1 alpha-2 country code mapped to its corresponding destination URL.

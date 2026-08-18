@@ -1,0 +1,98 @@
+---
+title: "Update Link Destinations — LinkGuard API Reference"
+sidebarTitle: "Update Destinations"
+description: "Replace the destination URLs for an existing short link, including the default fallback and any country-specific geo-routing overrides, in a single call."
+---
+
+Use `links.updateLinkDestinations` to replace the entire routing table for an existing short link. Pass the link's `linkId` and a new `destinations` object that includes at minimum a `default` URL. Any country-code keys you include will override the default for visitors from those countries. The call replaces all existing destinations — omitting a country code that was previously set removes that geo rule. On success the procedure returns no body.
+
+## Request
+
+**Procedure:** `links.updateLinkDestinations`
+**Type:** Mutation
+**Endpoint:** `POST /trpc/links.updateLinkDestinations`
+
+<ParamField body="linkId" type="string" required>
+  The unique identifier of the link whose destinations you want to update. Obtain this from `links.linkList` or the `linkId` returned by `links.createLink`.
+</ParamField>
+
+<ParamField body="destinations" type="object" required>
+  The complete new routing table for the link. This call **replaces** all previously stored destinations.
+  <Expandable title="Destinations fields">
+    <ParamField body="default" type="string" required>
+      The fallback URL for visitors whose country does not match any specific rule. Must be a valid URL.
+    </ParamField>
+    <ParamField body="[countryCode]" type="string" optional>
+      A URL override for a specific country. Use ISO 3166-1 alpha-2 codes as keys (e.g. `"US"`, `"FR"`, `"JP"`). Must be a valid URL. You may supply as many country overrides as needed.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+## Response
+
+This procedure returns `void`. A successful request produces an HTTP `200` response with an empty `data` field. Use `links.getLink` afterward if you need to confirm the updated state.
+
+<ResponseField name="result" type="null">
+  Empty on success. No body is returned.
+</ResponseField>
+
+## Examples
+
+<CodeGroup>
+
+```bash cURL (update default only)
+curl -X POST "https://your-domain.linkguard.app/trpc/links.updateLinkDestinations" \
+  --cookie "session=<YOUR_SESSION_COOKIE>" \
+  --header "Content-Type: application/json" \
+  --data '{
+    "linkId": "link_abc123",
+    "destinations": {
+      "default": "https://example.com/new-landing"
+    }
+  }'
+```
+
+```bash cURL (with geo destinations)
+curl -X POST "https://your-domain.linkguard.app/trpc/links.updateLinkDestinations" \
+  --cookie "session=<YOUR_SESSION_COOKIE>" \
+  --header "Content-Type: application/json" \
+  --data '{
+    "linkId": "link_abc123",
+    "destinations": {
+      "default": "https://example.com/global",
+      "US": "https://example.com/us",
+      "CA": "https://example.com/ca",
+      "DE": "https://example.com/de",
+      "JP": "https://example.com/jp"
+    }
+  }'
+```
+
+</CodeGroup>
+
+### Example response
+
+```json json
+{
+  "result": {
+    "data": null
+  }
+}
+```
+
+## Error cases
+
+<Warning>
+  This call **replaces** the full destinations object. If you omit a country code that was previously configured, that geo rule is permanently removed. Fetch the current destinations with `links.getLink` before calling this procedure if you want to make a partial update.
+</Warning>
+
+| Code            | Meaning                                                                              |
+| --------------- | ------------------------------------------------------------------------------------ |
+| `UNAUTHORIZED`  | The session cookie is missing, expired, or invalid.                                  |
+| `BAD_REQUEST`   | `linkId` is missing, `destinations.default` is absent, or a destination is not a valid URL. |
+| `NOT_FOUND`     | No link with the supplied `linkId` exists in your account.                           |
+| `INTERNAL_SERVER_ERROR` | An unexpected error occurred on the server.                                |
+
+<Tip>
+  To add a single new country rule without losing existing ones, first call `links.getLink` to read the current `destinations` object, merge your new country key into it locally, then pass the merged object to `links.updateLinkDestinations`.
+</Tip>

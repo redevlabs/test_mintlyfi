@@ -1,0 +1,123 @@
+---
+title: "Authenticate with LinkGuard: Sign In & API Access"
+sidebarTitle: "Authentication"
+description: "Sign into the LinkGuard dashboard with Google and make authenticated API calls using session cookies — everything you need to access your links securely."
+---
+
+LinkGuard uses Google OAuth for dashboard sign-in and cookie-based sessions for all subsequent requests, including direct API calls. Once you sign in through the UI, your session is established automatically and every request you make — whether through the dashboard or through the tRPC client — carries that session without any extra steps.
+
+## Signing In Through the Dashboard
+
+To access the LinkGuard dashboard, sign in with your Google account.
+
+<Steps>
+  <Step title="Open the sign-in dialog">
+    Navigate to the LinkGuard app URL. Click **Get Started** or **Sign In** on the landing page. A dialog appears with the heading **Continue with Google**.
+  </Step>
+  <Step title="Authenticate with Google">
+    Click **Continue with Google**. Your browser opens Google's authentication flow. Select the Google account you want to associate with LinkGuard and grant the requested permissions.
+  </Step>
+  <Step title="Land on your dashboard">
+    After a successful authentication, Google redirects you back to `/app` and your dashboard loads. You are now fully authenticated. Your session is active for all subsequent requests in the same browser.
+  </Step>
+</Steps>
+
+<Note>
+  LinkGuard does not store your Google password. The Google OAuth flow authenticates you with Google directly, and LinkGuard receives only the identity confirmation needed to establish your session.
+</Note>
+
+## How Sessions Work
+
+After you sign in, LinkGuard creates a session and stores a session cookie in your browser. This cookie is scoped to the LinkGuard domain and is sent automatically with every subsequent request — dashboard page loads, tRPC API calls, and any fetch request your code makes to the same origin.
+
+Sessions are managed by **Better Auth**, which handles token validation, session expiry, and renewal transparently. You do not need to manage tokens, refresh flows, or headers yourself.
+
+<Info>
+  The session cookie is `HttpOnly` and `Secure`, which means it is not accessible from JavaScript and is only transmitted over HTTPS. This protects your session from client-side interception.
+</Info>
+
+## Making Authenticated API Calls
+
+All LinkGuard data is exposed through a tRPC API at the `/trpc` endpoint. There are two ways to call it.
+
+<Tabs>
+  <Tab title="tRPC Client (Recommended)">
+    When you use the LinkGuard tRPC client (imported from `@/router`), authentication is fully automatic. The client runs in the same browser context as your session cookie, so every query and mutation is authenticated without any additional configuration.
+
+    ```typescript
+    import { trpc } from "@/router";
+    import { useSuspenseQuery } from "@tanstack/react-query";
+
+    // Session cookie is included automatically — no auth headers needed
+    const { data: links } = useSuspenseQuery(
+      trpc.links.linkList.queryOptions({ offset: 0 })
+    );
+    ```
+
+    The tRPC client handles serialization, batching, and error propagation. Use it for all dashboard UI work.
+  </Tab>
+  <Tab title="Direct HTTP Calls">
+    If you call the `/trpc` endpoint directly — for example from a server-side script or a non-browser client — you must include the session cookie in your request. Without it, the server has no way to identify your account and returns a `401 Unauthorized` error.
+
+    Obtain the session cookie value from your browser's developer tools (Application → Cookies) after signing in, then pass it in the `Cookie` header:
+
+    ```http
+    POST /trpc/links.linkList HTTP/1.1
+    Host: your-linkguard-domain.com
+    Content-Type: application/json
+    Cookie: better-auth.session_token=<your-session-token>
+
+    {"json":{"offset":0}}
+    ```
+
+    ```typescript
+    // Example using fetch
+    const response = await fetch("https://your-linkguard-domain.com/trpc/links.linkList", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Cookie": "better-auth.session_token=<your-session-token>",
+      },
+      body: JSON.stringify({ json: { offset: 0 } }),
+    });
+
+    const result = await response.json();
+    ```
+
+    <Warning>
+      Never embed a live session token in source code or commit it to version control. Session tokens are secrets — treat them like passwords.
+    </Warning>
+  </Tab>
+</Tabs>
+
+## Authentication Errors
+
+When a request reaches the API without a valid session, the server responds with a `401 Unauthorized` error. This happens when:
+
+- No session cookie is present in the request
+- The session cookie has expired
+- The session token has been invalidated (e.g., after signing out)
+
+<Accordion title="What a 401 response looks like">
+```json
+{
+  "error": {
+    "json": {
+      "message": "UNAUTHORIZED",
+      "code": -32001,
+      "data": {
+        "code": "UNAUTHORIZED",
+        "httpStatus": 401,
+        "path": "links.linkList"
+      }
+    }
+  }
+}
+```
+</Accordion>
+
+If you receive a `401` from the API, sign back in through the dashboard to establish a fresh session, then retry your request.
+
+<Tip>
+  The dashboard handles session expiry automatically — if your session lapses while you are using the app, a sign-in dialog appears so you can re-authenticate without losing your place.
+</Tip>

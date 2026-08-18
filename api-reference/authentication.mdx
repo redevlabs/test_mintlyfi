@@ -1,0 +1,116 @@
+---
+title: "API Authentication: Using Your Session Token"
+sidebarTitle: "Authentication"
+description: "Learn how to authenticate LinkGuard API requests by extracting your session cookie from the dashboard and sending it with every call."
+---
+
+Every LinkGuard API request must include a valid session token. Authentication is cookie-based: when you sign in to the LinkGuard dashboard, your browser receives a `better-auth.session_token` cookie that identifies your session. Include this cookie in all API requests to prove your identity.
+
+## How Session Authentication Works
+
+When you sign in to the LinkGuard dashboard with Google, the server issues a `better-auth.session_token` cookie to your browser. The tRPC client built into the dashboard sends this cookie automatically with every request. When you make API calls manually — from `curl`, a script, or any HTTP client — you must attach the same cookie yourself.
+
+<Note>
+  You must have an active LinkGuard account to obtain a session token. Sign in at your LinkGuard dashboard URL before following the steps below.
+</Note>
+
+## Step 1 — Sign In to the Dashboard
+
+Open your LinkGuard dashboard in a browser and sign in using the **Continue with Google** button. Complete the Google OAuth consent flow. Once you land on the dashboard home page, your session is active.
+
+## Step 2 — Extract Your Session Cookie
+
+<Steps>
+  <Step title="Open browser DevTools">
+    Press `F12` (or `Cmd + Option + I` on macOS) to open DevTools, then click the **Application** tab.
+  </Step>
+  <Step title="Navigate to Cookies">
+    In the left-hand sidebar under **Storage**, expand **Cookies** and select your LinkGuard domain (for example, `https://<your-linkguard-domain>`).
+  </Step>
+  <Step title="Locate the session token">
+    Find the cookie named `better-auth.session_token` in the table. Click on it to see its full value in the detail pane at the bottom.
+  </Step>
+  <Step title="Copy the value">
+    Select and copy the entire **Value** string. This is your session token. Treat it like a password — do not share it or commit it to source control.
+  </Step>
+</Steps>
+
+<Warning>
+  Your session token grants full access to your LinkGuard account. Store it securely (for example, in an environment variable or a secrets manager) and rotate it by signing out and signing back in whenever you suspect it has been compromised.
+</Warning>
+
+## Step 3 — Include the Cookie in Requests
+
+Pass the session token in the `Cookie` header with every API request:
+
+```http
+Cookie: better-auth.session_token=<your-session-token>
+```
+
+Here is a complete `curl` example that calls `links.linkList` with the session cookie attached:
+
+```bash
+curl -X GET \
+  "https://<your-linkguard-domain>/trpc/links.linkList?input=%7B%220%22%3A%7B%22json%22%3A%7B%22offset%22%3A0%7D%7D%7D" \
+  -H "Cookie: better-auth.session_token=<your-session-token>"
+```
+
+And a mutation example that creates a new link:
+
+```bash
+curl -X POST \
+  "https://<your-linkguard-domain>/trpc/links.createLink" \
+  -H "Content-Type: application/json" \
+  -H "Cookie: better-auth.session_token=<your-session-token>" \
+  -d '{
+    "0": {
+      "json": {
+        "name": "Launch Campaign",
+        "destinations": {
+          "default": "https://example.com/launch",
+          "US": "https://example.com/launch-us"
+        }
+      }
+    }
+  }'
+```
+
+## Handling Authentication Errors
+
+A missing or expired session token causes the API to return a `401 Unauthorized` response:
+
+```json
+{
+  "error": {
+    "json": {
+      "message": "UNAUTHORIZED",
+      "code": -32001,
+      "data": {
+        "code": "UNAUTHORIZED",
+        "httpStatus": 401,
+        "path": "links.linkList"
+      }
+    }
+  }
+}
+```
+
+If you receive this response, check the following:
+
+<Accordion title="Troubleshooting 401 errors">
+  **Cookie not included** — Confirm the `Cookie` header is present in your request and that the cookie name is exactly `better-auth.session_token` (no extra spaces or typos).
+
+  **Session expired** — Sessions expire after a period of inactivity. Return to your LinkGuard dashboard, sign out, sign back in with Google, and repeat the [extraction steps](#step-2--extract-your-session-cookie) to get a fresh token.
+
+  **Wrong domain** — Make sure you are copying the cookie from the correct LinkGuard domain. If you have multiple environments (for example, staging and production), their cookies are not interchangeable.
+
+  **Cookie truncated** — Some terminals and editors silently truncate long strings. Copy the full token value again from DevTools and verify its length matches.
+</Accordion>
+
+## Session Expiry
+
+Sessions expire automatically after a period of inactivity. There is no fixed expiry duration displayed in the dashboard; if your API calls start returning `401` responses, treat that as a signal to refresh your session.
+
+<Tip>
+  For long-running scripts or automation, check the response status code before processing each result. If you receive a `401`, pause, prompt yourself (or an operator) to sign in again and update the stored token, then retry.
+</Tip>

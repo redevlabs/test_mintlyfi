@@ -1,0 +1,172 @@
+---
+title: "Clicks by Country — LinkGuard Analytics API"
+sidebarTitle: "Clicks by Country"
+description: "Fetch a 30-day breakdown of click counts grouped by country code to understand your audience's geographic distribution and tune geo-routing rules."
+---
+
+Use the `links.clicksByCountry` procedure to retrieve a breakdown of every click your links received over the last 30 days, grouped by the visitor's country. This data helps you understand which markets are driving the most traffic, validate that your geo-routing destinations are reaching the right audiences, and decide where to add or adjust country-specific destinations.
+
+## Endpoint
+
+**Procedure:** `links.clicksByCountry`
+**Type:** Query
+**Auth:** Session cookie required
+
+```
+GET https://<your-linkguard-domain>/trpc/links.clicksByCountry
+```
+
+## Parameters
+
+This procedure takes no input parameters.
+
+## Response
+
+The response is an array of country-click objects sorted by click volume in descending order. The array covers all countries that recorded at least one click in the 30-day window, plus one entry for clicks where the country could not be determined.
+
+<ResponseField name="[].country" type="string | null" required>
+  ISO 3166-1 alpha-2 country code (e.g. `"US"`, `"GB"`, `"DE"`), or `null` for
+  clicks where Cloudflare could not resolve the visitor's country.
+</ResponseField>
+
+<ResponseField name="[].count" type="number" required>
+  Total number of clicks from this country in the last 30 days.
+</ResponseField>
+
+## Example Request
+
+<CodeGroup>
+
+```bash cURL
+curl -G "https://<your-linkguard-domain>/trpc/links.clicksByCountry" \
+  --cookie "session=<your-session-cookie>"
+```
+
+```javascript JavaScript (fetch)
+const res = await fetch(
+  "https://<your-linkguard-domain>/trpc/links.clicksByCountry",
+  { credentials: "include" }
+);
+const { result } = await res.json();
+const countryCounts = result.data; // [{ country: "US", count: 1247 }, ...]
+```
+
+```typescript TypeScript
+interface CountryClick {
+  country: string | null;
+  count: number;
+}
+
+const res = await fetch(
+  "https://<your-linkguard-domain>/trpc/links.clicksByCountry",
+  { credentials: "include" }
+);
+const { result } = await res.json() as { result: { data: CountryClick[] } };
+```
+
+</CodeGroup>
+
+## Example Response
+
+```json JSON
+{
+  "result": {
+    "data": [
+      { "country": "US", "count": 1247 },
+      { "country": "GB", "count": 892 },
+      { "country": "CA", "count": 634 },
+      { "country": "DE", "count": 521 },
+      { "country": "FR", "count": 487 },
+      { "country": "AU", "count": 356 },
+      { "country": "JP", "count": 298 },
+      { "country": "BR", "count": 245 },
+      { "country": "IT", "count": 189 },
+      { "country": "ES", "count": 167 },
+      { "country": null, "count": 143 }
+    ]
+  }
+}
+```
+
+<Info>
+  The entry with `"country": null` represents clicks where Cloudflare's edge
+  network could not determine the visitor's geographic location — for example,
+  traffic from certain VPNs, Tor exit nodes, or satellite internet connections.
+</Info>
+
+## Handling `null` Countries
+
+Always account for the `null` country entry in your rendering logic. If you are building a choropleth map or a country-ranked table, treat `null` as an "Unknown" bucket rather than filtering it out — it can represent a meaningful portion of your traffic.
+
+```javascript JavaScript
+const data = result.data;
+
+const knownCountries = data.filter((d) => d.country !== null);
+const unknownClicks  = data.find((d) => d.country === null)?.count ?? 0;
+
+console.log("Top market:", knownCountries[0]?.country); // e.g. "US"
+console.log("Unresolved clicks:", unknownClicks);        // e.g. 143
+```
+
+## Error Cases
+
+<AccordionGroup>
+  <Accordion title="401 Unauthorized">
+    Your session cookie is missing or expired. Re-authenticate and retry.
+
+    ```json JSON
+    {
+      "error": {
+        "json": {
+          "message": "UNAUTHORIZED",
+          "code": -32001
+        }
+      }
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="500 Internal Server Error">
+    An unexpected error occurred on the server. Retry with exponential back-off.
+
+    ```json JSON
+    {
+      "error": {
+        "json": {
+          "message": "INTERNAL_SERVER_ERROR",
+          "code": -32603
+        }
+      }
+    }
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Usage Patterns
+
+<CardGroup cols={2}>
+  <Card title="Tune geo-routing" icon="earth-americas">
+    Identify your top-traffic countries, then use `links.updateLinkDestinations`
+    to add country-specific destinations for those markets if you haven't
+    already.
+  </Card>
+  <Card title="Choropleth map" icon="map">
+    Feed the country/count pairs directly into a mapping library (e.g. D3,
+    Recharts) using the ISO alpha-2 codes as keys.
+  </Card>
+  <Card title="Regional reporting" icon="chart-bar">
+    Aggregate country codes by region (EMEA, APAC, AMER) for executive-level
+    geographic summaries.
+  </Card>
+  <Card title="Routing ROI" icon="arrow-trend-up">
+    Compare click counts between countries that have a dedicated destination and
+    those falling back to `default` to measure the value of each geo rule.
+  </Card>
+</CardGroup>
+
+<Tip>
+  Country codes returned by this endpoint match the codes you use as keys in
+  the `destinations` object when creating or updating a link. If `"DE"` is your
+  second-largest market, add a `"DE"` destination key to your highest-traffic
+  links for a localised experience.
+</Tip>

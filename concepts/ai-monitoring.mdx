@@ -1,0 +1,77 @@
+---
+title: "AI Link Monitoring: Catch Broken Destinations Early"
+sidebarTitle: "AI Monitoring"
+description: "LinkGuard's AI continuously evaluates every destination URL and flags broken, expired, or unavailable pages before visitors hit a dead end."
+---
+
+LinkGuard's AI monitoring engine automatically evaluates every destination URL across all your links — including country-specific geo-routing targets — so you can catch broken pages, expired domains, and unavailable products before they cost you traffic or conversions. You don't need to schedule checks or write any monitoring rules; the system runs continuously in the background and surfaces problems directly on your dashboard.
+
+## How Evaluation Works
+
+After you create or update a link, LinkGuard queues each destination URL for evaluation. The AI visits the URL, inspects the page content and availability signals, and assigns one of three statuses. Results are stored in the **Evaluations** table and any flagged destinations surface immediately in the **Problematic Links** panel on your dashboard.
+
+## Evaluation Statuses
+
+Every evaluation returns one of three statuses:
+
+<Accordion title="AVAILABLE_PRODUCT — destination is healthy">
+  The AI reached the destination URL and confirmed that the product or page content is present and accessible. No action is required. This status is shown in green on the Evaluations table.
+</Accordion>
+
+<Accordion title="NOT_AVAILABLE_PRODUCT — destination is flagged">
+  The AI determined that the destination URL is reachable but the product or content is no longer available — for example, the page returns a "product not found" message, an expired offer, or a redirect loop. This status is shown in red. The affected link appears in the **Problematic Links** panel on your dashboard. You should update the destination URL as soon as possible.
+</Accordion>
+
+<Accordion title="UNKNOWN_STATUS — evaluation was inconclusive">
+  The AI could not make a definitive determination. This can happen if the page took too long to respond, returned an ambiguous status, or uses a format the evaluator could not fully interpret. This status is shown in grey. Monitor the link and re-evaluate if the grey status persists.
+</Accordion>
+
+## Status Reference
+
+| Status | Indicator | Meaning | Action |
+|--------|-----------|---------|--------|
+| `AVAILABLE_PRODUCT` | 🟢 Green | Destination is live and the product is available. | None required. |
+| `NOT_AVAILABLE_PRODUCT` | 🔴 Red | Product or page is unavailable at the destination. | Update the destination URL. |
+| `UNKNOWN_STATUS` | ⚪ Grey | Evaluation result is inconclusive. | Monitor; update if the issue persists. |
+
+## Problematic Links on the Dashboard
+
+Whenever a destination receives a `NOT_AVAILABLE_PRODUCT` evaluation, it is added to the **Problematic Links** table at the top of your dashboard. Each row shows:
+
+- The **destination URL** that was flagged, with a copy button for quick access
+- The **status badge** confirming the link is unavailable
+- An **info icon** that reveals the AI's reason for flagging it when you hover
+- The **timestamp** of when the evaluation was recorded
+
+Click any row to navigate directly to the affected link's detail page.
+
+<Warning>
+  A `NOT_AVAILABLE_PRODUCT` flag means real visitors clicking your short link are landing on a dead or broken page right now. Resolve flagged destinations promptly to protect your conversion rate.
+</Warning>
+
+## Viewing the Full Evaluations Table
+
+For a complete audit trail of all AI evaluations — including historical entries — navigate to the **Evaluations** section. The table lists every evaluation with its status, destination URL, the AI's reasoning, and the time it was recorded. Use the **Load More** control to page through older entries.
+
+<Tip>
+  Use the Evaluations table to spot patterns — if a particular domain repeatedly receives `UNKNOWN_STATUS`, it may be behind a bot-detection wall or have intermittent availability issues worth investigating.
+</Tip>
+
+## Responding to a Flagged Destination
+
+When a destination is flagged as `NOT_AVAILABLE_PRODUCT`, follow these steps to resolve it.
+
+<Steps>
+  <Step title="Identify the flagged link">
+    Open the **Problematic Links** table on your dashboard, hover the info icon to read the AI's reason, and click the row to open the link detail page.
+  </Step>
+  <Step title="Find the affected destination">
+    On the link detail page, locate the destination URL that was flagged — it may be the `default` URL or one of your country-specific destinations.
+  </Step>
+  <Step title="Update the destination URL">
+    Replace the flagged URL with a working page using the destination editor, then save your changes. LinkGuard deploys the update immediately.
+  </Step>
+  <Step title="Confirm the link is healthy">
+    Return to the dashboard. Once the AI re-evaluates the updated destination and assigns it `AVAILABLE_PRODUCT`, it will disappear from the Problematic Links panel.
+  </Step>
+</Steps>

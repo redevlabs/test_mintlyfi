@@ -1,0 +1,278 @@
+---
+title: "Click Count Metrics — LinkGuard Analytics API"
+sidebarTitle: "Click Counts"
+description: "Retrieve total click counts for the last hour, a 24-hour comparison with percent change, and a 30-day aggregate — all in single lightweight queries."
+---
+
+LinkGuard exposes three lightweight analytics procedures that return aggregate click counts for your account. Use them together to populate summary cards, trend indicators, and period-over-period comparisons on any dashboard or reporting pipeline. None of the three procedures require any input parameters.
+
+---
+
+## `links.totalLinkClickLastHour`
+
+Retrieve the total number of clicks across all your links in the last 60 minutes. Use this as a real-time pulse metric alongside `links.activeLinks`.
+
+**Procedure:** `links.totalLinkClickLastHour`
+**Type:** Query
+**Auth:** Session cookie required
+
+```
+GET https://<your-linkguard-domain>/trpc/links.totalLinkClickLastHour
+```
+
+### Parameters
+
+This procedure takes no input parameters.
+
+### Response
+
+<ResponseField name="result.data" type="number" required>
+  Total click count across all links in the last 60 minutes.
+</ResponseField>
+
+### Example Request
+
+<CodeGroup>
+
+```bash cURL
+curl -G "https://<your-linkguard-domain>/trpc/links.totalLinkClickLastHour" \
+  --cookie "session=<your-session-cookie>"
+```
+
+```javascript JavaScript (fetch)
+const res = await fetch(
+  "https://<your-linkguard-domain>/trpc/links.totalLinkClickLastHour",
+  { credentials: "include" }
+);
+const { result } = await res.json();
+console.log(result.data); // e.g. 13
+```
+
+</CodeGroup>
+
+### Example Response
+
+```json JSON
+{
+  "result": {
+    "data": 13
+  }
+}
+```
+
+---
+
+## `links.last24HourClicks`
+
+Retrieve click totals for the current 24-hour window and the immediately preceding 24-hour window, along with the percentage change between them. Use this to render a trend badge (up/down arrow) next to your daily click total.
+
+**Procedure:** `links.last24HourClicks`
+**Type:** Query
+**Auth:** Session cookie required
+
+```
+GET https://<your-linkguard-domain>/trpc/links.last24HourClicks
+```
+
+### Parameters
+
+This procedure takes no input parameters.
+
+### Response
+
+<ResponseField name="last24Hours" type="number" required>
+  Total clicks in the most recent 24-hour window.
+</ResponseField>
+
+<ResponseField name="previous24Hours" type="number" required>
+  Total clicks in the 24-hour window that immediately preceded the current one.
+</ResponseField>
+
+<ResponseField name="percentChange" type="number" required>
+  Percentage change in clicks from the previous 24-hour window to the current
+  one. Positive values indicate growth; negative values indicate a decline.
+</ResponseField>
+
+### Example Request
+
+<CodeGroup>
+
+```bash cURL
+curl -G "https://<your-linkguard-domain>/trpc/links.last24HourClicks" \
+  --cookie "session=<your-session-cookie>"
+```
+
+```javascript JavaScript (fetch)
+const res = await fetch(
+  "https://<your-linkguard-domain>/trpc/links.last24HourClicks",
+  { credentials: "include" }
+);
+const { result } = await res.json();
+const { last24Hours, previous24Hours, percentChange } = result.data;
+```
+
+</CodeGroup>
+
+### Example Response
+
+```json JSON
+{
+  "result": {
+    "data": {
+      "last24Hours": 56,
+      "previous24Hours": 532,
+      "percentChange": 12
+    }
+  }
+}
+```
+
+<Tip>
+  A `percentChange` of `0` means the click volume is exactly unchanged from the
+  prior day. Render a neutral indicator rather than a positive or negative arrow
+  in that case.
+</Tip>
+
+---
+
+## `links.last30DaysClicks`
+
+Retrieve the total number of clicks across all your links over the last 30 calendar days. This is the right metric for monthly reporting, billing reconciliation, and long-term trend charts.
+
+**Procedure:** `links.last30DaysClicks`
+**Type:** Query
+**Auth:** Session cookie required
+
+```
+GET https://<your-linkguard-domain>/trpc/links.last30DaysClicks
+```
+
+### Parameters
+
+This procedure takes no input parameters.
+
+### Response
+
+<ResponseField name="result.data" type="number" required>
+  Total click count across all links over the last 30 days.
+</ResponseField>
+
+### Example Request
+
+<CodeGroup>
+
+```bash cURL
+curl -G "https://<your-linkguard-domain>/trpc/links.last30DaysClicks" \
+  --cookie "session=<your-session-cookie>"
+```
+
+```javascript JavaScript (fetch)
+const res = await fetch(
+  "https://<your-linkguard-domain>/trpc/links.last30DaysClicks",
+  { credentials: "include" }
+);
+const { result } = await res.json();
+console.log(result.data); // e.g. 78
+```
+
+</CodeGroup>
+
+### Example Response
+
+```json JSON
+{
+  "result": {
+    "data": 78
+  }
+}
+```
+
+---
+
+## Error Cases
+
+All three procedures share the same error surface:
+
+<AccordionGroup>
+  <Accordion title="401 Unauthorized">
+    Your session cookie is missing or expired. Re-authenticate and retry.
+
+    ```json JSON
+    {
+      "error": {
+        "json": {
+          "message": "UNAUTHORIZED",
+          "code": -32001
+        }
+      }
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="500 Internal Server Error">
+    An unexpected error occurred on the server. Retry with exponential back-off.
+
+    ```json JSON
+    {
+      "error": {
+        "json": {
+          "message": "INTERNAL_SERVER_ERROR",
+          "code": -32603
+        }
+      }
+    }
+    ```
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Combining All Three Metrics
+
+<Tabs>
+  <Tab title="Dashboard summary card">
+    Fetch all three endpoints in parallel to populate a summary row of KPI cards:
+
+    ```javascript JavaScript
+    const [hourRes, dayRes, monthRes] = await Promise.all([
+      fetch("/trpc/links.totalLinkClickLastHour", { credentials: "include" }),
+      fetch("/trpc/links.last24HourClicks",       { credentials: "include" }),
+      fetch("/trpc/links.last30DaysClicks",        { credentials: "include" }),
+    ]);
+
+    const [hourData, dayData, monthData] = await Promise.all([
+      hourRes.json(),
+      dayRes.json(),
+      monthRes.json(),
+    ]);
+
+    const metrics = {
+      lastHour:      hourData.result.data,
+      last24Hours:   dayData.result.data.last24Hours,
+      percentChange: dayData.result.data.percentChange,
+      last30Days:    monthData.result.data,
+    };
+    ```
+  </Tab>
+
+  <Tab title="Alerting script">
+    Use `percentChange` from `last24HourClicks` to fire an alert when traffic drops sharply:
+
+    ```javascript JavaScript
+    const res = await fetch("/trpc/links.last24HourClicks", {
+      credentials: "include",
+    });
+    const { result } = await res.json();
+    const { percentChange } = result.data;
+
+    if (percentChange < -30) {
+      sendAlert(`Traffic down ${Math.abs(percentChange)}% vs yesterday`);
+    }
+    ```
+  </Tab>
+</Tabs>
+
+<Note>
+  All three procedures reflect account-wide totals, not per-link totals. To get
+  per-link click data, use `links.activeLinks` or `links.clicksByCountry`.
+</Note>
