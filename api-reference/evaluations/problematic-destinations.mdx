@@ -12,7 +12,7 @@ Use the `evaluations.problematicDestinations` procedure to fetch every destinati
 **Type:** Query
 **Auth:** Session cookie required
 
-```
+```text
 GET https://<your-linkguard-domain>/trpc/evaluations.problematicDestinations
 ```
 
@@ -60,7 +60,7 @@ The response is an array of evaluation objects where every item has `status: "NO
 
 ```bash cURL
 curl -G "https://<your-linkguard-domain>/trpc/evaluations.problematicDestinations" \
-  --cookie "session=<your-session-cookie>"
+  --cookie "better-auth.session_token=<your-session-token>"
 ```
 
 ```javascript JavaScript (fetch)
@@ -164,7 +164,7 @@ You can poll `problematicDestinations` on a schedule and send notifications when
     async function checkAndAlert() {
       const res = await fetch(
         `${LINKGUARD_URL}/trpc/evaluations.problematicDestinations`,
-        { credentials: "include", headers: { Cookie: `session=${process.env.SESSION}` } }
+        { credentials: "include", headers: { Cookie: `better-auth.session_token=${process.env.SESSION_TOKEN}` } }
       );
       const { result } = await res.json();
       const broken = result.data;
@@ -195,7 +195,7 @@ You can poll `problematicDestinations` on a schedule and send notifications when
       const res = await fetch(
         `${process.env.LINKGUARD_DOMAIN}/trpc/evaluations.problematicDestinations`,
         {
-          headers: { Cookie: `session=${process.env.SESSION}` },
+          headers: { Cookie: `better-auth.session_token=${process.env.SESSION_TOKEN}` },
         }
       );
       const { result } = await res.json();

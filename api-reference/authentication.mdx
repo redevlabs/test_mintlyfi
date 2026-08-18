@@ -1,5 +1,5 @@
 ---
-title: "API Authentication: Using Your Session Token"
+title: "LinkGuard API Authentication: Session Cookie Guide"
 sidebarTitle: "Authentication"
 description: "Learn how to authenticate LinkGuard API requests by extracting your session cookie from the dashboard and sending it with every call."
 ---
@@ -16,7 +16,7 @@ When you sign in to the LinkGuard dashboard with Google, the server issues a `be
 
 ## Step 1 — Sign In to the Dashboard
 
-Open your LinkGuard dashboard in a browser and sign in using the **Continue with Google** button. Complete the Google OAuth consent flow. Once you land on the dashboard home page, your session is active.
+Open your LinkGuard dashboard in a browser and sign in using the **Continue with Google** button. Complete the Google sign-in flow. Once you land on the dashboard home page, your session is active.
 
 ## Step 2 — Extract Your Session Cookie
 
@@ -51,7 +51,7 @@ Here is a complete `curl` example that calls `links.linkList` with the session c
 
 ```bash
 curl -X GET \
-  "https://<your-linkguard-domain>/trpc/links.linkList?input=%7B%220%22%3A%7B%22json%22%3A%7B%22offset%22%3A0%7D%7D%7D" \
+  "https://<your-linkguard-domain>/trpc/links.linkList?batch=1&input=%7B%220%22%3A%7B%22offset%22%3A0%7D%7D" \
   -H "Cookie: better-auth.session_token=<your-session-token>"
 ```
 
@@ -59,17 +59,15 @@ And a mutation example that creates a new link:
 
 ```bash
 curl -X POST \
-  "https://<your-linkguard-domain>/trpc/links.createLink" \
+  "https://<your-linkguard-domain>/trpc/links.createLink?batch=1" \
   -H "Content-Type: application/json" \
   -H "Cookie: better-auth.session_token=<your-session-token>" \
   -d '{
     "0": {
-      "json": {
-        "name": "Launch Campaign",
-        "destinations": {
-          "default": "https://example.com/launch",
-          "US": "https://example.com/launch-us"
-        }
+      "name": "Launch Campaign",
+      "destinations": {
+        "default": "https://example.com/launch",
+        "US": "https://example.com/launch-us"
       }
     }
   }'
@@ -80,19 +78,21 @@ curl -X POST \
 A missing or expired session token causes the API to return a `401 Unauthorized` response:
 
 ```json
-{
-  "error": {
-    "json": {
-      "message": "UNAUTHORIZED",
-      "code": -32001,
-      "data": {
-        "code": "UNAUTHORIZED",
-        "httpStatus": 401,
-        "path": "links.linkList"
+[
+  {
+    "error": {
+      "json": {
+        "message": "UNAUTHORIZED",
+        "code": -32001,
+        "data": {
+          "code": "UNAUTHORIZED",
+          "httpStatus": 401,
+          "path": "links.linkList"
+        }
       }
     }
   }
-}
+]
 ```
 
 If you receive this response, check the following:

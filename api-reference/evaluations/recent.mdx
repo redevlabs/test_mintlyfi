@@ -1,5 +1,5 @@
 ---
-title: "Recent Evaluations — LinkGuard Evaluations API"
+title: "Recent Evaluations — LinkGuard Evaluations API Reference"
 sidebarTitle: "Recent Evaluations"
 description: "Page through AI-generated health evaluations for your link destinations, ordered newest-first, using cursor-based pagination with createdBefore."
 ---
@@ -12,7 +12,7 @@ Use the `evaluations.recentEvaluations` procedure to fetch the latest AI health 
 **Type:** Query
 **Auth:** Session cookie required
 
-```
+```text
 GET https://<your-linkguard-domain>/trpc/evaluations.recentEvaluations
 ```
 
@@ -80,7 +80,7 @@ GET https://<your-linkguard-domain>/trpc/evaluations.recentEvaluations
 
     ```bash cURL
     curl -G "https://<your-linkguard-domain>/trpc/evaluations.recentEvaluations" \
-      --cookie "session=<your-session-cookie>"
+      --cookie "better-auth.session_token=<your-session-token>"
     ```
 
     ```javascript JavaScript (fetch)
@@ -103,7 +103,7 @@ GET https://<your-linkguard-domain>/trpc/evaluations.recentEvaluations
     ```bash cURL
     curl -G "https://<your-linkguard-domain>/trpc/evaluations.recentEvaluations" \
       --data-urlencode 'input={"createdBefore":"2024-01-14T16:45:00Z"}' \
-      --cookie "session=<your-session-cookie>"
+      --cookie "better-auth.session_token=<your-session-token>"
     ```
 
     ```javascript JavaScript (fetch)

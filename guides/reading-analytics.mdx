@@ -1,25 +1,25 @@
 ---
 title: "Reading Your LinkGuard Analytics Dashboard"
 sidebarTitle: "Reading Analytics"
-description: "Understand every section of the LinkGuard analytics dashboard — from real-time click metrics and geographic maps to AI health alerts and active link tables."
+description: "Understand every section of the LinkGuard analytics dashboard — from click metrics and geographic breakdowns to AI health alerts and active link tables."
 ---
 
-The LinkGuard analytics dashboard gives you a live, unified view of how your links are performing right now and over the past 30 days. All data streams in over a WebSocket connection, so most numbers update in real time without requiring a page refresh.
+The LinkGuard analytics dashboard gives you a unified view of how your links are performing right now and over the past 30 days. Metrics cards poll for fresh data automatically every 5 seconds, and the active links table updates on the same interval so you always see a recent snapshot without needing to refresh the page.
 
 <Tip>
-  If numbers on the dashboard look stale or stopped updating, check the **live indicator** in the dashboard header. A red dot means the WebSocket connection has dropped. Refreshing the page re-establishes the connection and resumes live data.
+  The connection indicator in the dashboard header shows whether the real-time data feed is active. If it shows **Disconnected**, try refreshing the page to re-establish the connection.
 </Tip>
 
 ## Live connection indicator
 
-The coloured dot in the dashboard header shows whether the real-time data feed is active:
+The coloured dot and label in the dashboard header reflect the current data feed status:
 
-- 🟢 **Green** — WebSocket is connected and the dashboard is receiving live click data.
-- 🔴 **Red** — WebSocket is disconnected. Historical metrics are still visible, but new clicks will not appear until you reload the page.
+- 🟢 **Connected** — the dashboard is receiving live data.
+- 🔴 **Disconnected** — the live feed is not active. Metric cards will continue polling via their 5-second refresh interval, but the real-time feed is unavailable until you reload the page.
 
 ## Metrics cards
 
-At the top of the dashboard, three summary cards give you an instant read on click volume across different time windows.
+At the top of the dashboard, three summary cards give you an instant read on click volume across different time windows. Each card refreshes automatically every 5 seconds.
 
 <CardGroup cols={3}>
   <Card title="Clicks in Last 30 Days" icon="calendar">
@@ -29,7 +29,7 @@ At the top of the dashboard, three summary cards give you an instant read on cli
     Total clicks in the last 24 hours, plus a **percentage change** compared to the previous 24-hour period. A positive percentage (e.g. +12%) means you received more clicks today than yesterday; a negative percentage means fewer.
   </Card>
   <Card title="Clicks in Last 60 Minutes" icon="bolt">
-    A rolling count of clicks in the last hour. This updates in real time and is the fastest signal for detecting a spike or sudden drop in traffic.
+    A rolling count of clicks in the last hour. This is the fastest signal for detecting a spike or sudden drop in traffic.
   </Card>
 </CardGroup>
 
@@ -41,20 +41,18 @@ The percentage change is calculated as:
 percentChange = ((last24Hours - previous24Hours) / previous24Hours) × 100
 ```
 
-A result of `+25%` means your links received 25 % more clicks in the most recent 24-hour window than in the 24-hour window before it. A result of `-10%` means traffic declined by 10 % compared to the prior period. Use this figure to spot trends early and correlate them with campaigns or content changes you pushed.
+A result of `+25%` means your links received 25% more clicks in the most recent 24-hour window than in the 24-hour window before it. A result of `-10%` means traffic declined by 10% compared to the prior period. Use this figure to spot trends early and correlate them with campaigns or content changes you pushed.
 
 ## Geographic visualisations
 
 Two map panels sit side by side in the dashboard:
 
-- **Active Region Map** — a world map with shaded regions that highlights which broad geographic areas are generating clicks right now.
-- **Active Areas Map** — a more granular view that zooms into the highest-activity areas, useful for understanding which sub-regions or cities are driving traffic.
-
-Both maps update in real time as clicks come in over the WebSocket connection.
+- **Active Region Map** — a world map with shaded regions that highlights which broad geographic areas are generating clicks.
+- **Active Areas Map** — a more granular view that zooms into the highest-activity areas, useful for understanding which sub-regions are driving traffic.
 
 ## Top Countries table
 
-Below the maps, the **Top Countries** table ranks every country that has generated clicks, ordered from highest to lowest click volume. Each row shows the country name, its ISO country code, and the click count. Use this table to decide which countries are worth targeting with dedicated geo-routing destinations.
+Below the maps, the **Top Countries** table ranks every country that has generated clicks, ordered from highest to lowest click volume. Each row shows the country name, the total click count for that country, and that country's share of total clicks as a percentage. Use this table to decide which countries are worth targeting with dedicated geo-routing destinations.
 
 ## Problematic Links table
 
@@ -64,4 +62,4 @@ For a detailed walkthrough of how to investigate and fix flagged links, see the 
 
 ## Active Links table
 
-The **Active Links** table shows every link that received at least one click in the past hour, along with its click count for that period. This is your real-time leaderboard — the links at the top are your most-clicked right now and are worth monitoring closely for sudden changes in traffic.
+The **Active Links** table shows every link that received at least one click in the past 60 minutes, along with its click count for that period and the time it was last clicked. This is your real-time leaderboard — the links at the top are your most-clicked right now and are worth monitoring closely for sudden changes in traffic. Click any row to open that link's detail page.

@@ -8,11 +8,12 @@ A **link** is the fundamental unit in LinkGuard. Every link maps a unique short 
 
 ## Anatomy of a Link
 
-Each link carries four key pieces of information: a human-readable name you choose, an auto-generated `linkId` that forms your short URL, a `destinations` object that controls where visitors land, and timestamps that record when the link was created and last modified.
+Each link contains the following fields: a human-readable name you choose, an auto-generated `linkId` that forms your short URL, an `accountId` that ties the link to your account, a `destinations` object that controls where visitors land, and timestamps that record when the link was created and last modified.
 
 ```typescript
 {
   linkId: string,        // e.g. "link_abc123"
+  accountId: string,     // your account identifier
   name: string,          // human-readable label (1–100 characters)
   destinations: {
     default: string,     // fallback URL (required)

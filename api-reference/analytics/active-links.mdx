@@ -1,5 +1,5 @@
 ---
-title: "Active Links in the Last Hour — Analytics API"
+title: "Active Links in the Last Hour — LinkGuard Analytics API"
 sidebarTitle: "Active Links"
 description: "Query all links that received at least one click in the past 60 minutes, along with their click counts and last-clicked timestamps."
 ---
@@ -12,7 +12,7 @@ Use the `links.activeLinks` procedure to retrieve every link in your account tha
 **Type:** Query
 **Auth:** Session cookie required
 
-```
+```text
 GET https://<your-linkguard-domain>/trpc/links.activeLinks
 ```
 
@@ -47,7 +47,7 @@ The response is an array of active link objects. Each object describes a link an
 
 ```bash cURL
 curl -G "https://<your-linkguard-domain>/trpc/links.activeLinks" \
-  --cookie "session=<your-session-cookie>"
+  --cookie "better-auth.session_token=<your-session-token>"
 ```
 
 ```javascript JavaScript (fetch)
@@ -87,6 +87,12 @@ console.log(result.data); // array of active link objects
         "linkId": "fHj7f",
         "clickCount": 31,
         "lastClicked": "2024-01-15T14:35:22Z"
+      },
+      {
+        "name": "Sony WH-1000XM4",
+        "linkId": "gKl8g",
+        "clickCount": 8,
+        "lastClicked": "2024-01-15T14:15:33Z"
       },
       {
         "name": "Bose QuietComfort",

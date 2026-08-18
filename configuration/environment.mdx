@@ -16,13 +16,19 @@ LinkGuard gives you precise control over how each link behaves through a small s
   | **Type** | String |
   | **Required** | Yes |
   | **Min length** | 1 character |
-  | **Max length** | 100 characters |
+  | **Max length (create)** | 100 characters |
+  | **Max length (rename)** | 300 characters |
   | **Allowed characters** | Any printable characters |
 
   **Validation rules:**
   - Must not be empty
-  - Must not exceed 100 characters
+  - Must not exceed 100 characters when creating a new link
+  - Must not exceed 300 characters when renaming an existing link
   - Leading and trailing whitespace is not recommended as it may cause display inconsistencies
+
+  <Note>
+    The character limit differs between creating and renaming a link: new links are capped at 100 characters, while the rename field on an existing link allows up to 300 characters. To keep things consistent across your dashboard and analytics views, it is best practice to stay within 100 characters for all link names.
+  </Note>
 
   **Where to configure:** Enter the name in the "Link Name" field when creating a new link, or use the rename option on the link detail page to update it later.
 
@@ -50,7 +56,7 @@ LinkGuard gives you precise control over how each link behaves through a small s
   **Where to configure:** Set the default URL and any geo destinations in the link editor when creating or editing a link.
 
   <Warning>
-    Entering an invalid URL (for example, omitting `https://` or mistyping the domain) will fail validation and prevent the link from being saved. Always copy-paste URLs directly from your browser address bar to avoid typos.
+    Entering an invalid URL (for example, omitting the scheme entirely — typing `example.com` instead of `https://example.com` — or mistyping the domain) will fail validation and prevent the link from being saved. Always copy-paste URLs directly from your browser address bar to avoid typos.
   </Warning>
 
   **Examples of valid destination URLs:**
@@ -129,7 +135,8 @@ Use this table as a quick reference before saving a link:
 
 | Setting | Required | Allowed values | Common mistake |
 |---------|----------|---------------|----------------|
-| Link name | Yes | 1–100 chars | Leaving it blank |
+| Link name (create) | Yes | 1–100 chars | Leaving it blank |
+| Link name (rename) | Yes | 1–300 chars | Leaving it blank |
 | Default URL | Yes | Valid URL with scheme | Missing `https://` |
 | Country destination URL | No | Valid URL with scheme | Typo in domain |
 | Country code | No (if geo-routing on) | 2-char uppercase ISO code | Using lowercase (`us`) |

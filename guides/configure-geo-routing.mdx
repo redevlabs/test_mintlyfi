@@ -4,7 +4,7 @@ sidebarTitle: "Configure Geo-Routing"
 description: "Learn how to route visitors to different destination URLs based on their country, using LinkGuard's geo-routing feature on any existing link."
 ---
 
-Geo-routing lets a single short link send visitors to different destination URLs depending on the country their request originates from. Any country you haven't explicitly configured falls back to the **Default** destination, so your link always works everywhere.
+Geo-routing lets a single short link send visitors to different destination URLs depending on the country their request originates from. Any country you haven't explicitly configured falls back to the **default** destination, so your link always works everywhere.
 
 <Tip>
   Geo-routing is especially powerful for localized landing pages (translate content per region), region-specific pricing pages (show local currency), and geo-restricted offers (keep a promotion visible only in eligible countries).
@@ -16,34 +16,38 @@ Geo-routing lets a single short link send visitors to different destination URLs
   </Step>
 
   <Step title="Enable the Geo-Routing toggle">
-    In the link editor panel, locate the **Geo-Routing** toggle and switch it on. The **Geographic Destinations** section appears directly below the toggle.
+    In the link editor panel, locate the **Geo Routing** toggle and switch it on. The **Geographic Destinations** section appears directly below the toggle, including an inline form for adding new country destinations.
   </Step>
 
-  <Step title="Add a geo destination">
-    Click **Add Destination** inside the Geographic Destinations section. A new row appears with two fields: a country selector and a URL input.
-  </Step>
-
-  <Step title="Select a country code">
-    Click the country selector dropdown and choose the country you want to target. Countries are identified by their **ISO 3166-1 alpha-2** code — for example, `US` for the United States, `GB` for the United Kingdom, `DE` for Germany, and `AU` for Australia.
+  <Step title="Select a country">
+    In the Geographic Destinations section, click the **Select country…** combobox. A searchable list of all available countries opens. Type to filter, then click the country you want to target. Countries are identified by their **ISO 3166-1 alpha-2** code — for example, `US` for the United States, `GB` for the United Kingdom, `DE` for Germany, and `AU` for Australia.
   </Step>
 
   <Step title="Enter the destination URL for that country">
-    In the URL field next to the country selector, type or paste the destination URL visitors from that country should be sent to. The URL must start with `https://` and pass standard URL format validation.
+    In the **Destination URL** field next to the country selector, type or paste the URL visitors from that country should be sent to.
   </Step>
 
   <Step title="Save the geo destination">
-    Click **Save** on the row. The new geo destination is confirmed and added to the destinations list beneath the default URL.
+    Click the **Add Destination** button. The new country destination is saved immediately and appears in the destinations list beneath the default URL.
   </Step>
 
   <Step title="Add more countries (optional)">
-    Repeat steps 3–6 for every additional country you want to target. There is no limit on the number of country-specific destinations you can add to a single link.
+    Repeat steps 3–5 for every additional country you want to target. There is no limit on the number of country-specific destinations you can add to a single link.
+  </Step>
+
+  <Step title="Disable geo-routing (optional)">
+    To turn geo-routing off, switch the **Geo Routing** toggle back off. If you have existing country destinations configured, a confirmation dialog will appear warning you that all geo destinations will be removed and only the default destination will remain. Confirm to proceed.
+
+    <Warning>
+      Disabling geo-routing removes all country-specific destinations permanently. This action cannot be undone — you will need to re-add them if you enable geo-routing again.
+    </Warning>
   </Step>
 
   <Step title="Understand the fallback behaviour">
-    Any visitor whose country does **not** match a configured country code is routed to the **Default** destination. This ensures your link always resolves, even for countries you haven't explicitly mapped.
+    Any visitor whose country does **not** match a configured country code is routed to the **default** destination. This ensures your link always resolves, even for countries you haven't explicitly mapped.
 
     <Note>
-      The **Default** destination is required and cannot be removed. It acts as the catch-all for all unmatched countries and must always contain a valid URL.
+      The **default** destination is required and cannot be removed. It acts as the catch-all for all unmatched countries and must always contain a valid URL.
     </Note>
   </Step>
 </Steps>
@@ -61,4 +65,4 @@ When you save your geo destinations, LinkGuard stores them as a single JSON obje
 }
 ```
 
-The `default` key is always present. Every other key is an ISO 3166-1 alpha-2 country code mapped to its corresponding destination URL.
+The `default` key is always present. Every other key is an uppercase ISO 3166-1 alpha-2 country code mapped to its corresponding destination URL.

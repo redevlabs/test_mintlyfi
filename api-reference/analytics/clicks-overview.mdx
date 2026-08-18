@@ -1,5 +1,5 @@
 ---
-title: "Click Count Metrics — LinkGuard Analytics API"
+title: "Click Count Metrics — LinkGuard Analytics API Reference"
 sidebarTitle: "Click Counts"
 description: "Retrieve total click counts for the last hour, a 24-hour comparison with percent change, and a 30-day aggregate — all in single lightweight queries."
 ---
@@ -16,7 +16,7 @@ Retrieve the total number of clicks across all your links in the last 60 minutes
 **Type:** Query
 **Auth:** Session cookie required
 
-```
+```text
 GET https://<your-linkguard-domain>/trpc/links.totalLinkClickLastHour
 ```
 
@@ -36,7 +36,7 @@ This procedure takes no input parameters.
 
 ```bash cURL
 curl -G "https://<your-linkguard-domain>/trpc/links.totalLinkClickLastHour" \
-  --cookie "session=<your-session-cookie>"
+  --cookie "better-auth.session_token=<your-session-token>"
 ```
 
 ```javascript JavaScript (fetch)
@@ -70,7 +70,7 @@ Retrieve click totals for the current 24-hour window and the immediately precedi
 **Type:** Query
 **Auth:** Session cookie required
 
-```
+```text
 GET https://<your-linkguard-domain>/trpc/links.last24HourClicks
 ```
 
@@ -99,7 +99,7 @@ This procedure takes no input parameters.
 
 ```bash cURL
 curl -G "https://<your-linkguard-domain>/trpc/links.last24HourClicks" \
-  --cookie "session=<your-session-cookie>"
+  --cookie "better-auth.session_token=<your-session-token>"
 ```
 
 ```javascript JavaScript (fetch)
@@ -143,7 +143,7 @@ Retrieve the total number of clicks across all your links over the last 30 calen
 **Type:** Query
 **Auth:** Session cookie required
 
-```
+```text
 GET https://<your-linkguard-domain>/trpc/links.last30DaysClicks
 ```
 
@@ -163,7 +163,7 @@ This procedure takes no input parameters.
 
 ```bash cURL
 curl -G "https://<your-linkguard-domain>/trpc/links.last30DaysClicks" \
-  --cookie "session=<your-session-cookie>"
+  --cookie "better-auth.session_token=<your-session-token>"
 ```
 
 ```javascript JavaScript (fetch)

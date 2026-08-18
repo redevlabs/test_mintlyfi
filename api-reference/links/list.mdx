@@ -1,10 +1,10 @@
 ---
 title: "List All Links — LinkGuard API Reference"
 sidebarTitle: "List Links"
-description: "Retrieve a paginated list of all short links in your account. Pass an optional offset to page through results and inspect destinations, names, and dates."
+description: "Retrieve a paginated list of all short links in your account. Pass an optional offset to page through results and inspect names, IDs, and destination counts."
 ---
 
-Use `links.linkList` to fetch every short link associated with your account. The procedure returns an array of full link objects, ordered by creation date. Supply an `offset` to page through large collections without loading all records at once.
+Use `links.linkList` to fetch every short link associated with your account. The procedure returns an array of link summary objects, ordered by creation date. Supply an `offset` to page through large collections without loading all records at once.
 
 ## Request
 
@@ -22,30 +22,28 @@ Use `links.linkList` to fetch every short link associated with your account. The
 
 ## Response
 
-The procedure returns an array of link objects. Each element represents one short link in your account.
+The procedure returns an array of link summary objects. Each element represents one short link in your account.
 
 <ResponseField name="result" type="array">
-  <Expandable title="Link object fields">
+  <Expandable title="Link summary object fields">
     <ResponseField name="linkId" type="string" required>
       Unique identifier for the link.
     </ResponseField>
-    <ResponseField name="accountId" type="string" required>
-      Identifier of the account that owns this link.
-    </ResponseField>
     <ResponseField name="name" type="string" required>
-      Human-readable label for the link. Between 1 and 100 characters.
+      Human-readable label for the link.
     </ResponseField>
-    <ResponseField name="destinations" type="object" required>
-      Routing table for the link. Always contains a `default` URL. May also contain ISO 3166-1 alpha-2 country code keys (e.g. `"US"`, `"GB"`) that override the default for visitors from those countries.
+    <ResponseField name="destinations" type="number" required>
+      The total number of destination URLs configured for this link (including the default and all country-specific overrides).
     </ResponseField>
     <ResponseField name="created" type="string" required>
       ISO 8601 timestamp of when the link was created.
     </ResponseField>
-    <ResponseField name="updated" type="string" required>
-      ISO 8601 timestamp of the most recent update to the link.
-    </ResponseField>
   </Expandable>
 </ResponseField>
+
+<Note>
+  The list endpoint returns a summary of each link. To retrieve the full destinations routing table for a specific link, use `links.getLink` with the `linkId`.
+</Note>
 
 ## Examples
 
@@ -53,12 +51,12 @@ The procedure returns an array of link objects. Each element represents one shor
 
 ```bash cURL
 curl "https://your-domain.linkguard.app/trpc/links.linkList?input=%7B%22offset%22%3A0%7D" \
-  --cookie "session=<YOUR_SESSION_COOKIE>"
+  --cookie "better-auth.session_token=<YOUR_SESSION_TOKEN>"
 ```
 
 ```bash cURL (with offset)
 curl "https://your-domain.linkguard.app/trpc/links.linkList?input=%7B%22offset%22%3A20%7D" \
-  --cookie "session=<YOUR_SESSION_COOKIE>"
+  --cookie "better-auth.session_token=<YOUR_SESSION_TOKEN>"
 ```
 
 </CodeGroup>
@@ -70,26 +68,22 @@ curl "https://your-domain.linkguard.app/trpc/links.linkList?input=%7B%22offset%2
   "result": {
     "data": [
       {
-        "linkId": "link_abc123",
-        "accountId": "acct_xyz789",
-        "name": "Spring Sale Campaign",
-        "destinations": {
-          "default": "https://example.com/sale",
-          "US": "https://example.com/us-sale",
-          "GB": "https://example.com/uk-sale"
-        },
-        "created": "2024-03-01T09:00:00Z",
-        "updated": "2024-03-15T12:30:00Z"
+        "linkId": "dAd5d",
+        "name": "Amazon Bluetooth Headphones",
+        "destinations": 6,
+        "created": "2024-01-10T09:15:30Z"
       },
       {
-        "linkId": "link_def456",
-        "accountId": "acct_xyz789",
-        "name": "Product Launch",
-        "destinations": {
-          "default": "https://example.com/launch"
-        },
-        "created": "2024-04-10T14:00:00Z",
-        "updated": "2024-04-10T14:00:00Z"
+        "linkId": "eFg6e",
+        "name": "Apple AirPods",
+        "destinations": 4,
+        "created": "2024-01-12T14:22:45Z"
+      },
+      {
+        "linkId": "fHj7f",
+        "name": "Samsung Galaxy Buds",
+        "destinations": 5,
+        "created": "2024-01-11T11:08:12Z"
       }
     ]
   }

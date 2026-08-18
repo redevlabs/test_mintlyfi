@@ -20,21 +20,21 @@ Creating a short link in LinkGuard takes less than a minute. Once created, your 
   </Step>
 
   <Step title="Enter the destination URL">
-    Type or paste the destination URL into the **Destination URL** field. The URL must be a fully-qualified address beginning with `https://`.
+    Type or paste the destination URL into the **Destination URL** field. The URL must be a valid, fully-qualified address — for example, `https://example.com/landing-page`.
 
     <Note>
-      LinkGuard validates the destination URL against the standard URL format before allowing you to submit. If the URL is malformed — for example, missing the `https://` scheme or containing invalid characters — the field will show a validation error and the **Create Link** button will remain disabled.
+      LinkGuard validates the destination URL format before allowing you to submit. If the URL is malformed — for example, missing a scheme or containing invalid characters — the **Create Link** button will remain disabled until the URL passes validation.
     </Note>
   </Step>
 
   <Step title="Click Create Link">
-    Click the **Create Link** button to submit the form. The button stays disabled until both the link name and destination URL fields pass validation, so if it appears greyed out, check both fields for errors before proceeding.
+    Click the **Create Link** button to submit the form. The button stays disabled until both the link name and destination URL fields are non-empty and the URL passes format validation, so if it appears greyed out, check both fields before proceeding.
   </Step>
 
   <Step title="Review your new link">
-    After a successful creation, you are automatically redirected to the **link detail page**. From here you can:
+    After a successful creation, you are automatically redirected to the **link detail page** at `/app/link/<id>`. From here you can:
 
-    - Copy the generated short link ID to share with others
+    - Copy the generated link ID to share with others
     - Rename the link using the **Update Name** control
     - Add country-specific destinations in the **Geo-Routing** section to route visitors to different URLs based on their location
   </Step>

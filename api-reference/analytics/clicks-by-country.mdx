@@ -1,5 +1,5 @@
 ---
-title: "Clicks by Country — LinkGuard Analytics API"
+title: "Clicks by Country — LinkGuard Analytics API Reference"
 sidebarTitle: "Clicks by Country"
 description: "Fetch a 30-day breakdown of click counts grouped by country code to understand your audience's geographic distribution and tune geo-routing rules."
 ---
@@ -12,7 +12,7 @@ Use the `links.clicksByCountry` procedure to retrieve a breakdown of every click
 **Type:** Query
 **Auth:** Session cookie required
 
-```
+```text
 GET https://<your-linkguard-domain>/trpc/links.clicksByCountry
 ```
 
@@ -39,7 +39,7 @@ The response is an array of country-click objects sorted by click volume in desc
 
 ```bash cURL
 curl -G "https://<your-linkguard-domain>/trpc/links.clicksByCountry" \
-  --cookie "session=<your-session-cookie>"
+  --cookie "better-auth.session_token=<your-session-token>"
 ```
 
 ```javascript JavaScript (fetch)

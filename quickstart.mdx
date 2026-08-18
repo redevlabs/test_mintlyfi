@@ -1,5 +1,5 @@
 ---
-title: "Get Started with LinkGuard in 5 Minutes"
+title: "LinkGuard Quickstart: Create Your First Link in 5 Minutes"
 sidebarTitle: "Quickstart"
 description: "Sign up, create your first smart link, configure its destination, and watch live click data appear on your dashboard — all in under five minutes."
 ---
@@ -26,7 +26,7 @@ Follow these steps to go from a brand-new account to a fully working short link 
     | **Link Name** | A memorable internal label (1–100 characters). Visitors never see this. |
     | **Destination URL** | The full URL you want visitors sent to, e.g. `https://example.com`. |
 
-    Click **Create** to submit. LinkGuard calls `links.createLink` behind the scenes and returns a unique `linkId` for your new link.
+    Click **Create** to submit. Your new link appears in the Links table immediately.
 
     <Note>
       The destination URL must be a valid, fully-qualified URL including the `https://` scheme. Relative paths are not accepted.
@@ -36,12 +36,12 @@ Follow these steps to go from a brand-new account to a fully working short link 
   <Step title="Explore the link detail page">
     After creation, you land automatically on the link detail page for your new link. This page contains everything you need to manage the link going forward:
 
-    - **Link Name editor** — click the pencil icon to rename the link at any time. Changes are saved immediately via `links.updateLinkName`.
+    - **Link Name editor** — click the pencil icon to rename the link at any time. Changes are saved immediately.
     - **Default URL editor** — displays the destination URL you entered. Click the pencil icon to update it. This URL catches all visitors whose country does not match a geo-specific rule.
     - **Geo Routing toggle** — a switch labelled **Geo Routing**. Flip it on to reveal the geographic destinations panel where you can add country-specific URLs. Flip it off to collapse the panel; if country-specific destinations exist you will be asked to confirm their removal.
 
     <Info>
-      The link detail page fetches data via `links.getLink` and re-validates automatically, so any edits you make from another tab appear here within seconds.
+      Any edits you make to the link — such as renaming it or updating a destination — are saved automatically and take effect immediately for all future visitors.
     </Info>
   </Step>
 
@@ -52,11 +52,11 @@ Follow these steps to go from a brand-new account to a fully working short link 
   </Step>
 
   <Step title="Watch clicks appear on the dashboard">
-    Return to the **Dashboard** from the sidebar. The metrics cards at the top of the page update automatically every five seconds:
+    Return to the **Dashboard** from the sidebar. The metrics cards at the top of the page update automatically every few seconds:
 
-    - **Clicks in Last 60 Minutes** — live activity count from `links.totalLinkClickLastHour`
-    - **Clicks in Last 24 Hours** — today's total with a percentage change versus yesterday from `links.last24HourClicks`
-    - **Clicks in Last 30 Days** — rolling 30-day total from `links.last30DaysClicks`
+    - **Clicks in Last 60 Minutes** — live activity count for your links
+    - **Clicks in Last 24 Hours** — today's total with a percentage change versus yesterday
+    - **Clicks in Last 30 Days** — rolling 30-day total
 
     Scroll down to see the **Active Links** table, the **Top Countries** breakdown, and the world-map heat overlay — all populated the moment your link receives its first click.
 

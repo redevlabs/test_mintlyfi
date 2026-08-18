@@ -42,7 +42,7 @@ On success the procedure returns a `string` — the `linkId` of the newly create
 
 ```bash cURL (default only)
 curl -X POST "https://your-domain.linkguard.app/trpc/links.createLink" \
-  --cookie "session=<YOUR_SESSION_COOKIE>" \
+  --cookie "better-auth.session_token=<YOUR_SESSION_TOKEN>" \
   --header "Content-Type: application/json" \
   --data '{
     "name": "Product Launch",
@@ -54,7 +54,7 @@ curl -X POST "https://your-domain.linkguard.app/trpc/links.createLink" \
 
 ```bash cURL (with geo destinations)
 curl -X POST "https://your-domain.linkguard.app/trpc/links.createLink" \
-  --cookie "session=<YOUR_SESSION_COOKIE>" \
+  --cookie "better-auth.session_token=<YOUR_SESSION_TOKEN>" \
   --header "Content-Type: application/json" \
   --data '{
     "name": "Spring Sale Campaign",

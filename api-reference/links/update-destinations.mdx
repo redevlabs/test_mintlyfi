@@ -42,7 +42,7 @@ This procedure returns `void`. A successful request produces an HTTP `200` respo
 
 ```bash cURL (update default only)
 curl -X POST "https://your-domain.linkguard.app/trpc/links.updateLinkDestinations" \
-  --cookie "session=<YOUR_SESSION_COOKIE>" \
+  --cookie "better-auth.session_token=<YOUR_SESSION_TOKEN>" \
   --header "Content-Type: application/json" \
   --data '{
     "linkId": "link_abc123",
@@ -54,7 +54,7 @@ curl -X POST "https://your-domain.linkguard.app/trpc/links.updateLinkDestination
 
 ```bash cURL (with geo destinations)
 curl -X POST "https://your-domain.linkguard.app/trpc/links.updateLinkDestinations" \
-  --cookie "session=<YOUR_SESSION_COOKIE>" \
+  --cookie "better-auth.session_token=<YOUR_SESSION_TOKEN>" \
   --header "Content-Type: application/json" \
   --data '{
     "linkId": "link_abc123",

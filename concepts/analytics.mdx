@@ -26,7 +26,7 @@ All three metric cards refresh automatically every **5 seconds** — you never n
 
 ## Live WebSocket Connection
 
-The dashboard maintains a persistent WebSocket connection to receive real-time click events as they happen at the edge. A status indicator in the header shows you the current connection state:
+The dashboard maintains a persistent WebSocket connection to receive real-time click events as they happen at the edge. A status indicator in the top-right of the dashboard shows you the current connection state:
 
 - **Connected** — the WebSocket is active and click data is streaming live.
 - **Disconnected** — the connection has been interrupted. The dashboard will attempt to reconnect automatically; existing metrics continue to refresh on the 5-second polling interval in the meantime.
@@ -47,7 +47,7 @@ Two complementary views help you understand where your clicks are coming from.
     The **Active Areas** map displays a world map with pulsing red markers at the precise coordinates of recent clicks streamed over the WebSocket connection. Marker size scales with click density — a larger, more energetic pulse means more clicks are arriving from that location. Use this view to see geographic hotspots at a glance.
   </Tab>
   <Tab title="Active Region Map">
-    The **Active Region** map lets you zoom into a specific continent or region — Americas, Europe, Africa, Asia, and more — using the region selector drop-down. It renders the same real-time click markers as the Active Areas map but at a higher zoom level, making it easier to distinguish activity within dense regions.
+    The **Active Region** map lets you zoom into a specific continent or region — Americas, Europe, Africa, Asia, or Oceania — using the region selector drop-down. It renders the same real-time click markers as the Active Areas map but at a higher zoom level, making it easier to distinguish activity within dense regions.
   </Tab>
 </Tabs>
 
